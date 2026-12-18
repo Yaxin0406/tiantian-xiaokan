@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天天小看 · AI 选题台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c3535;--teal:#18695e;--line:#e1e6e2;--muted:#607471;--mint:#e5f2eb}
+body{margin:0;background:#f8f9f6;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div{width:min(1120px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header>div,.line,section,article,nav,button,.brand,#stats{display:flex;align-items:center;gap:10px}
+header>div{height:72px;gap:54px}.brand{font-size:22px;letter-spacing:2px;font-weight:800}
+button,input,select{font:inherit;color:inherit;border:1px solid #d9e1dd;border-radius:10px;background:white;padding:9px 14px;cursor:pointer}
+button{justify-content:center;gap:7px}button:hover,select:hover,.active{background:var(--mint);color:var(--teal)}
+:focus-visible{outline:3px solid #e9a257;outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+nav button{border:none;background:none;color:var(--muted);font-weight:600}
+header nav{height:100%;gap:24px}header nav button{height:100%;border-radius:0;padding:3px 5px 0;border-bottom:3px solid transparent;font-size:15px}
+header nav .active{border-color:var(--teal);background:none}
+#health{margin-left:auto;font-size:13px;border:none;color:#43655e;padding:9px}
+#health:before{content:"";width:7px;height:7px;background:var(--dot,#1aa581);box-shadow:0 0 0 4px #1aa58113;border-radius:50%;margin-right:4px}
+section{margin:24px 0 26px;position:relative;background:#fff2dc;border-radius:20px;overflow:hidden;padding:27px 36px;isolation:isolate}
+section>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+h1{font:700 34px/1.3 "STSong","SimSun",serif;letter-spacing:2px;margin:7px 0 14px}
+small{color:var(--muted);font-size:13px}section small{color:#705a42;letter-spacing:.5px}
+#stats{gap:0;color:#394d48}#stats b{font-size:19px;margin:0 4px;font-variant-numeric:tabular-nums}#stats span+span:before{content:"";display:inline-block;width:1px;height:13px;background:#c1bba6;margin:0 15px}
+.line{justify-content:space-between;flex-wrap:wrap}h2{font-size:21px;margin:0}#count{font-size:14px;font-weight:400;margin-left:10px;color:var(--muted)}
+#tools{margin:14px 0;justify-content:flex-start}#areas{background:#eaeeea;border-radius:11px;padding:4px;gap:2px}
+#areas button{padding:6px 20px;border-radius:8px}#areas .active{background:white;box-shadow:0 1px 4px #12383119}
+input{width:285px;margin-left:auto;cursor:text;padding-left:38px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' stroke='%23607471' fill='none' stroke-width='1.7'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M12.5 12.5L17 17'/%3E%3C/svg%3E") no-repeat 12px center}
+#list,dialog{border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 5px 18px #28387504;overflow:hidden}
+article{padding:18px 24px;gap:18px}article+article{border-top:1px solid #edf0ec}article:hover{background:#fbfdfb}
+article>div{flex:1;min-width:0}article a{display:block;text-decoration:none;color:#1a2c2c;font-size:17px;font-weight:600;margin-top:5px;overflow-wrap:anywhere}
+a:hover{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+article small{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}article strong{color:#3e5552}
+i{font-style:normal;font-weight:750;font-size:15px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--fg)}
+em{font-style:normal;font-size:12px;padding:1px 7px;border-radius:5px;background:#f1f4f2;color:#576b66}
+article button{font-size:13px;color:var(--muted);border-color:transparent}article button.active{color:var(--teal)}article svg{width:16px;height:18px}
+#export{background:var(--teal);color:white;border:0}#export:hover{background:#114f46}
+dialog{width:min(480px,92%);padding:24px;color:inherit;overflow:auto}dialog::backdrop{background:#17163770}
+dialog p{padding-bottom:10px;border-bottom:1px solid #eee}footer,#empty{text-align:center;color:var(--muted);padding:32px 0}
+@media(max-width:920px){input{width:210px}#areas button{padding-inline:12px}header>div{gap:24px}}
+@media(max-width:790px){header>div{height:auto;flex-wrap:wrap;padding-top:10px;gap:4px}.brand{font-size:19px}header nav{order:3;width:100%;height:42px}header nav button{font-size:14px}
+section{padding:19px 16px;margin:16px 0}section svg{width:178%;left:-78%}section:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff1d9 0%,#fff1d9da 43%,transparent 93%);z-index:-1}
+h1{font-size:25px;margin:5px 0 10px}section small{font-size:11px}#stats{font-size:12px}#stats b{font-size:15px}#stats span+span:before{margin:0 7px}
+article{padding:15px 12px;gap:4px}article i{display:none}article small{gap:6px;font-size:12px}article button{padding:10px}article button span{display:none}article a{font-size:16px}#tools{gap:8px}#tools nav,input{width:100%}#areas button,select{flex:1}#export{padding:8px 10px;font-size:13px}h2{font-size:18px}#count{margin-left:6px}footer{font-size:12px}}
+[hidden]{display:none!important}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#collect{background:var(--teal);color:white;border:0;min-width:110px}
+#collect:hover{background:#104d44}
+.actions #export{background:white;border:1px solid var(--line);color:var(--teal)}
+#notice:not(:empty){background:#e5f2eb;color:#135047;padding:10px 15px;border-radius:10px;margin:10px 0}
+#day{width:155px;background:white;padding:8px;margin:0;cursor:pointer}
+@media(max-width:1000px){#query{width:100%}#tools select{flex:1}}
+@media(max-width:790px){#day{width:100%}.actions button{font-size:13px;padding:8px 10px}#collect{min-width:92px}.actions{width:100%}.actions button{flex:auto}}
+</style>
+<header><div><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff0d6"/><circle cx="20" cy="15" r="8" fill="#f19b54"/><path fill="#19685e" d="M2 19q11-1 18 7 7-8 18-7l-3 11q-9 0-15 6-6-6-15-6Z"/><path d="M8 24q7 1 12 6 5-5 12-6" stroke="#fff7e5" stroke-width="2" fill="none"/></svg>天天小看</div>
+<nav><button id="all" class="active">看资讯</button><button id="saved">选题夹</button></nav>
+<button id="health"></button></div></header>
+<main>
+<section><div><small id="stamp"></small><h1>每天看点 AI</h1><div id="stats"></div></div>
+<svg viewBox="0 0 1120 180" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a7cdd0"/><stop offset=".58" stop-color="#ffdbb9"/><stop offset="1" stop-color="#ffe7bb"/></linearGradient>
+<linearGradient id="mist"><stop stop-color="#fff1d9"/><stop offset=".39" stop-color="#fff1d9"/><stop offset=".68" stop-color="#fff1d9" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fffac1"/><stop offset="1" stop-color="#ffda9c" stop-opacity="0"/></radialGradient>
+<g id="tree"><path d="M0 0l-8 23h4l-8 11h6l-10 15h32L6 34h6L4 23h4Z"/><path d="M0 40v20" stroke="currentColor" stroke-width="3"/></g>
+<path id="cloud" d="M0 25Q6 18 24 19Q36 4 56 13Q82 -15 110 12Q136 6 148 20L184 25Z"/>
+</defs>
+<rect width="1120" height="180" fill="url(#sky)"/>
+<circle cx="797" cy="90" r="150" fill="url(#glow)"/><circle cx="797" cy="90" r="46" fill="#fffad6"/>
+<g fill="#fff3dc"><use href="#cloud" transform="translate(439 23) scale(1.23 1)"/><use href="#cloud" transform="translate(928 18) scale(1.4 .94)"/><use href="#cloud" transform="translate(831 57) scale(.55 .4)"/></g>
+<path fill="#f0b890" d="M320 114Q512 47 634 93T824 102Q905 84 957 90T1120 55V180H320Z"/>
+<path fill="#94b9b3" d="M370 115Q492 133 601 94T776 109Q835 137 965 79T1120 80V180H370Z"/>
+<path fill="#6f9f99" d="M360 156Q527 72 685 129T947 115T1120 86V180H360Z"/>
+<path fill="#47817a" d="M420 182Q640 120 781 155Q860 154 953 123T1120 124V180Z"/>
+<g transform="translate(949 90)"><path fill="#fff0c9" d="M0 19l18-16 17 16v18H0Z"/><path fill="#efbe91" d="M35 18h36v19H35Z"/><path fill="#ad5239" d="M-5 20L17 0h40l19 20H34L17 5 1 20Z"/><path stroke="#39534a" stroke-width="7" d="M17 37V24m31 5v-7m12 7v-7"/></g>
+<g fill="#295f58" color="#295f58"><use href="#tree" transform="translate(934 78)"/><use href="#tree" transform="translate(916 100) scale(.7)"/><use href="#tree" transform="translate(1044 64) scale(1.4)"/><use href="#tree" transform="translate(1071 48) scale(1.7)"/><use href="#tree" transform="translate(1104 63) scale(1.4)"/>
+<path d="M650 180Q790 170 917 137T1120 118V180Z"/></g>
+<path d="M965 127q-67 19-14 27t-31 26" fill="none" stroke="#e4d6a8" stroke-width="4"/>
+<path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect width="1120" height="180" fill="url(#mist)"/></svg></section>
+<div class="line"><h2><span id="heading">最新资讯</span><span id="count"></span></h2><div class="actions"><button hidden id="migrate">导入旧收藏</button><button id="export"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>导出列表</button><button hidden id="collect">↻ 立即采集</button></div></div>
+<input hidden type="file" accept=".txt" id="file"><div id="notice" role="status"></div>
+<div id="tools" class="line"><nav id="areas"><button class="active">全部</button><button>国内</button><button>海外</button></nav>
+<select id="source" aria-label="来源"><option value="">所有来源</option></select>
+<select id="order" aria-label="排序"><option>最新优先</option><option>最早优先</option></select>
+<input hidden type="date" id="day" title="按新闻发布时间筛选，清除日期显示全部" aria-label="发布日期"><input id="query" type="search" placeholder="搜索标题或来源…" aria-label="搜索标题或来源"></div>
+<div id="list"></div><footer id="footer">时间均为北京时间 · 点击标题查看原文 · 双击项目中的「更新新闻.bat」重新采集</footer>
+</main>
+<dialog id="info"><div class="line"><h2>订阅源状态</h2><button id="close">关闭</button></div><div id="details"></div><small>时间为各源最近成功采集时间，数量为跨来源去重前的条数。缓存来自上次成功采集。</small></dialog>
+<script id="payload" type="application/json">__NEWS_DATA__</script>
+<script>
+
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("payload").textContent);
+const colors={"量子位":["量","#4c43c5","#eeeaff"],"IT之家":["IT","#cb3349","#ffebee"],"OpenAI":["O","#107769","#daf5ed"],"Google AI":["G","#2867c7","#e4eeff"],"TechCrunch":["TC","#188144","#e3f6e4"]};
+let saved={},only=false,area="全部",visible=[];
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ parent.append(el);
+ return el;
+}
+function updateHeader(){
+ const previous=$("source").value;
+ $("details").replaceChildren();
+ $("source").length=1;
+ $("health").style.removeProperty("--dot");
+const sources=Object.entries(data.status);
+const ok=sources.filter(([,v])=>v[0]==="成功").length;
+$("health").textContent=ok+" / "+sources.length+" 来源正常  ›";
+if(ok<sources.length)$("health").style.setProperty("--dot","#e89a27");
+$("health").onclick=()=>$("info").showModal();
+$("close").onclick=()=>$("info").close();
+$("stamp").textContent="上次采集 "+data.time+" · 北京时间";
+const domestic=data.rows.filter(r=>r.area==="国内").length;
+$("stats").innerHTML='<span><b>'+data.rows.length+'</b>条资讯</span><span>国内 <b>'+domestic+'</b></span><span>海外 <b>'+(data.rows.length-domestic)+'</b></span>';
+
+for(const [name,[state,time,n]] of sources){
+ $("source").add(new Option(name,name));
+ add($("details"),"p",name+" · "+state+" · "+n+" 条 "+time);
+}
+$("source").value=previous;
+}
+function loadSaved(){
+ if(data.dynamic){
+   saved=Object.fromEntries(data.rows.filter(r=>r.saved).map(r=>[r.url,r]));
+   return;
+ }
+ try{saved=JSON.parse(localStorage.getItem("island.saved.v1")||"{}")}catch{}
+}
+
+async function post(path,body){
+ const res=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(res.status===413)throw Error("文件太大，请分批导入。");
+ if(!res.headers.get("content-type")?.includes("application/json"))throw Error("操作失败，请检查本地服务并刷新。");
+ const result=await res.json();
+ if(!res.ok)throw Error(result.message||"操作失败，请重试");
+ return result;
+}
+async function runTask(path,body){
+ const btn=$("collect");
+ btn.disabled=$("migrate").disabled=true;
+ btn.textContent=path==="collect"?"采集中…":"导入中…";
+ $("notice").textContent=path==="collect"?"正在读取订阅源，原有新闻仍可查看。":"正在核对旧收藏…";
+ try{
+  const result=await post(path,body);
+  Object.assign(data,result.data);
+  updateHeader();loadSaved();render();
+  $("notice").textContent=result.message;
+ }catch(err){$("notice").textContent=err.message}
+ finally{btn.disabled=$("migrate").disabled=false;btn.textContent="↻ 立即采集"}
+}
+if(data.dynamic){
+ $("day").hidden=$("collect").hidden=false;
+ $("footer").textContent="按北京时间筛选发布日期 · 清除日期可查看全部 · 数据保存在本机";
+ $("collect").onclick=()=>runTask("collect",{});
+ $("migrate").onclick=()=>{
+  $("notice").textContent="在原浏览器打开旧版 news.html，进入选题夹，清空筛选后导出列表，再选择该 TXT 文件。";
+  $("file").click();
+ };
+ $("file").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(file)await runTask("import",{text:await file.text()});
+ };
+ $("day").onchange=()=>render();
+}
+updateHeader();loadSaved();
+function render(){
+ $("migrate").hidden=!only||!data.dynamic;
+ $("saved").textContent="选题夹 ("+Object.keys(saved).length+")";
+ $("heading").textContent=only?"我的选题":"最新资讯";
+ $("saved").classList.toggle("active",only);
+ $("all").classList.toggle("active",!only);
+ const q=$("query").value.trim().toLowerCase();
+ visible=(only?Object.values(saved):data.rows).filter(r=>
+ (!$("day").value||r.date.startsWith($("day").value))&&(area==="全部"||r.area===area)&&(!$("source").value||r.source===$("source").value)
+ &&(r.title+" "+r.source).toLowerCase().includes(q));
+ visible.sort((a,b)=>($("order").selectedIndex?1:-1)*a.date.localeCompare(b.date));
+ $("count").textContent=visible.length+" 条";
+ $("export").disabled=!visible.length;
+ const list=$("list");
+ list.replaceChildren();
+ if(!visible.length)add(list,"div",only&&!Object.keys(saved).length?"点资讯右侧的收藏图标，加入选题夹":"暂无资讯，请调整筛选条件或查看来源状态").id="empty";
+ for(const r of visible){
+  const row=add(list,"article","");
+  const [icon,fg,bg]=colors[r.source]||["AI","#415","#eee"];
+  const logo=add(row,"i",icon);
+  logo.style.setProperty("--fg",fg);logo.style.setProperty("--bg",bg);
+  const content=add(row,"div","");
+  const meta=add(content,"small","");
+  add(meta,"strong",r.source);
+  add(meta,"em",r.area);
+  add(meta,"span",r.date||"时间未知");
+  if(!only&&data.status[r.source]?.[0]==="缓存")add(meta,"em","缓存");
+  const link=add(content,"a",r.title);
+  if(/^https?:\/\//i.test(r.url))link.href=r.url;
+  link.target="_blank";link.rel="noopener noreferrer";
+  const btn=add(row,"button","");
+  const marked=!!saved[r.url];
+  btn.classList.toggle("active",marked);
+  btn.title=marked?"从选题夹移除":"加入选题夹";
+  btn.setAttribute("aria-label",btn.title);
+  btn.innerHTML='<svg viewBox="0 0 18 20"><path d="M3 2h12v16l-6-4-6 4Z" fill="'+(marked?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  add(btn,"span",marked?"已收藏":"收藏");
+  btn.onclick=async()=>{
+   if(data.dynamic){
+    btn.disabled=true;
+    try{
+     await post("save",{url:r.url,saved:!marked});
+     if(marked) delete saved[r.url]; else saved[r.url]=r;
+     render();
+    }catch(err){$("notice").textContent=err.message;btn.disabled=false}
+    return;
+   }
+   if(saved[r.url])delete saved[r.url];else saved[r.url]=r;
+   try{localStorage.setItem("island.saved.v1",JSON.stringify(saved))}
+   catch{alert("浏览器无法保存收藏，请在关闭前导出选题。")}
+   render();
+  };
+ }
+}
+$("areas").onclick=e=>{
+ if(e.target.tagName!=="BUTTON")return;
+ area=e.target.textContent;
+ for(const b of $("areas").children)b.classList.toggle("active",b===e.target);
+ $("source").value="";
+ render();
+};
+function switchTab(flag){
+ only=flag;$("day").value="";$("notice").textContent="";$("query").value="";$("areas").firstElementChild.click();
+}
+$("all").onclick=()=>switchTab(false);
+$("saved").onclick=()=>switchTab(true);
+$("source").onchange=$("order").onchange=$("query").oninput=render;
+$("export").onclick=()=>{
+ const body=visible.map(r=>r.title+"\n"+r.source+" · "+r.date+"\n"+r.url).join("\n\n");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([body],{type:"text/plain;charset=utf-8"}));
+ a.download=(only?"选题夹":"资讯")+"-"+data.time.slice(0,10)+".txt";
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+render();
+</script></html>
