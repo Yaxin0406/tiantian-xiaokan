@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天天小看 · AI 选题台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c3535;--teal:#18695e;--line:#e1e6e2;--muted:#607471;--mint:#e5f2eb}
+body{margin:0;background:#f8f9f6;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div{width:min(1120px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header>div,.line,section,article,nav,button,.brand,#stats{display:flex;align-items:center;gap:10px}
+header>div{height:72px;gap:54px}.brand{font-size:22px;letter-spacing:2px;font-weight:800}
+button,input,select{font:inherit;color:inherit;border:1px solid #d9e1dd;border-radius:10px;background:white;padding:9px 14px;cursor:pointer}
+button{justify-content:center;gap:7px}button:hover,select:hover,.active{background:var(--mint);color:var(--teal)}
+:focus-visible{outline:3px solid #e9a257;outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+nav button{border:none;background:none;color:var(--muted);font-weight:600}
+header nav{height:100%;gap:24px}header nav button{height:100%;border-radius:0;padding:3px 5px 0;border-bottom:3px solid transparent;font-size:15px}
+header nav .active{border-color:var(--teal);background:none}
+#health{margin-left:auto;font-size:13px;border:none;color:#43655e;padding:9px}
+#health:before{content:"";width:7px;height:7px;background:var(--dot,#1aa581);box-shadow:0 0 0 4px #1aa58113;border-radius:50%;margin-right:4px}
+section{margin:24px 0 26px;position:relative;background:#fff2dc;border-radius:20px;overflow:hidden;padding:27px 36px;isolation:isolate}
+section>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+h1{font:700 34px/1.3 "STSong","SimSun",serif;letter-spacing:2px;margin:7px 0 14px}
+small{color:var(--muted);font-size:13px}section small{color:#705a42;letter-spacing:.5px}
+#stats{gap:0;color:#394d48}#stats b{font-size:19px;margin:0 4px;font-variant-numeric:tabular-nums}#stats span+span:before{content:"";display:inline-block;width:1px;height:13px;background:#c1bba6;margin:0 15px}
+.line{justify-content:space-between;flex-wrap:wrap}h2{font-size:21px;margin:0}#count{font-size:14px;font-weight:400;margin-left:10px;color:var(--muted)}
+#tools{margin:14px 0;justify-content:flex-start}#areas{background:#eaeeea;border-radius:11px;padding:4px;gap:2px}
+#areas button{padding:6px 20px;border-radius:8px}#areas .active{background:white;box-shadow:0 1px 4px #12383119}
+input{width:285px;margin-left:auto;cursor:text;padding-left:38px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' stroke='%23607471' fill='none' stroke-width='1.7'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M12.5 12.5L17 17'/%3E%3C/svg%3E") no-repeat 12px center}
+#list,dialog{border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 5px 18px #28387504;overflow:hidden}
+article{padding:18px 24px;gap:18px}article+article{border-top:1px solid #edf0ec}article:hover{background:#fbfdfb}
+article>div{flex:1;min-width:0}article a{display:block;text-decoration:none;color:#1a2c2c;font-size:17px;font-weight:600;margin-top:5px;overflow-wrap:anywhere}
+a:hover{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+article small{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}article strong{color:#3e5552}
+i{font-style:normal;font-weight:750;font-size:15px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--fg)}
+em{font-style:normal;font-size:12px;padding:1px 7px;border-radius:5px;background:#f1f4f2;color:#576b66}
+article button{font-size:13px;color:var(--muted);border-color:transparent}article button.active{color:var(--teal)}article svg{width:16px;height:18px}
+#export{background:var(--teal);color:white;border:0}#export:hover{background:#114f46}
+dialog{width:min(480px,92%);padding:24px;color:inherit;overflow:auto}dialog::backdrop{background:#17163770}
+dialog p{padding-bottom:10px;border-bottom:1px solid #eee}footer,#empty{text-align:center;color:var(--muted);padding:32px 0}
+@media(max-width:920px){input{width:210px}#areas button{padding-inline:12px}header>div{gap:24px}}
+@media(max-width:790px){header>div{height:auto;flex-wrap:wrap;padding-top:10px;gap:4px}.brand{font-size:19px}header nav{order:3;width:100%;height:42px}header nav button{font-size:14px}
+section{padding:19px 16px;margin:16px 0}section svg{width:178%;left:-78%}section:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff1d9 0%,#fff1d9da 43%,transparent 93%);z-index:-1}
+h1{font-size:25px;margin:5px 0 10px}section small{font-size:11px}#stats{font-size:12px}#stats b{font-size:15px}#stats span+span:before{margin:0 7px}
+article{padding:15px 12px;gap:4px}article i{display:none}article small{gap:6px;font-size:12px}article button{padding:10px}article button span{display:none}article a{font-size:16px}#tools{gap:8px}#tools nav,input{width:100%}#areas button,select{flex:1}#export{padding:8px 10px;font-size:13px}h2{font-size:18px}#count{margin-left:6px}footer{font-size:12px}}
+[hidden]{display:none!important}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#collect{background:var(--teal);color:white;border:0;min-width:110px}
+#collect:hover{background:#104d44}
+.actions #export{background:white;border:1px solid var(--line);color:var(--teal)}
+#notice:not(:empty){background:#e5f2eb;color:#135047;padding:10px 15px;border-radius:10px;margin:10px 0}
+#day{width:155px;background:white;padding:8px;margin:0;cursor:pointer}
+@media(max-width:1000px){#query{width:100%}#tools select{flex:1}}
+@media(max-width:790px){#day{width:100%}.actions button{font-size:13px;padding:8px 10px}#collect{min-width:92px}.actions{width:100%}.actions button{flex:auto}}
+</style>
+<header><div><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff0d6"/><circle cx="20" cy="15" r="8" fill="#f19b54"/><path fill="#19685e" d="M2 19q11-1 18 7 7-8 18-7l-3 11q-9 0-15 6-6-6-15-6Z"/><path d="M8 24q7 1 12 6 5-5 12-6" stroke="#fff7e5" stroke-width="2" fill="none"/></svg>天天小看</div>
+<nav><button id="all" class="active">看资讯</button><button id="saved">选题夹</button></nav>
+<button id="health"></button></div></header>
+<main>
+<section><div><small id="stamp"></small><h1>每天看点 AI</h1><div id="stats"></div></div>
+<svg viewBox="0 0 1120 180" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a7cdd0"/><stop offset=".58" stop-color="#ffdbb9"/><stop offset="1" stop-color="#ffe7bb"/></linearGradient>
+<linearGradient id="mist"><stop stop-color="#fff1d9"/><stop offset=".39" stop-color="#fff1d9"/><stop offset=".68" stop-color="#fff1d9" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fffac1"/><stop offset="1" stop-color="#ffda9c" stop-opacity="0"/></radialGradient>
+<g id="tree"><path d="M0 0l-8 23h4l-8 11h6l-10 15h32L6 34h6L4 23h4Z"/><path d="M0 40v20" stroke="currentColor" stroke-width="3"/></g>
+<path id="cloud" d="M0 25Q6 18 24 19Q36 4 56 13Q82 -15 110 12Q136 6 148 20L184 25Z"/>
+</defs>
+<rect width="1120" height="180" fill="url(#sky)"/>
+<circle cx="797" cy="90" r="150" fill="url(#glow)"/><circle cx="797" cy="90" r="46" fill="#fffad6"/>
+<g fill="#fff3dc"><use href="#cloud" transform="translate(439 23) scale(1.23 1)"/><use href="#cloud" transform="translate(928 18) scale(1.4 .94)"/><use href="#cloud" transform="translate(831 57) scale(.55 .4)"/></g>
+<path fill="#f0b890" d="M320 114Q512 47 634 93T824 102Q905 84 957 90T1120 55V180H320Z"/>
+<path fill="#94b9b3" d="M370 115Q492 133 601 94T776 109Q835 137 965 79T1120 80V180H370Z"/>
+<path fill="#6f9f99" d="M360 156Q527 72 685 129T947 115T1120 86V180H360Z"/>
+<path fill="#47817a" d="M420 182Q640 120 781 155Q860 154 953 123T1120 124V180Z"/>
+<g transform="translate(949 90)"><path fill="#fff0c9" d="M0 19l18-16 17 16v18H0Z"/><path fill="#efbe91" d="M35 18h36v19H35Z"/><path fill="#ad5239" d="M-5 20L17 0h40l19 20H34L17 5 1 20Z"/><path stroke="#39534a" stroke-width="7" d="M17 37V24m31 5v-7m12 7v-7"/></g>
+<g fill="#295f58" color="#295f58"><use href="#tree" transform="translate(934 78)"/><use href="#tree" transform="translate(916 100) scale(.7)"/><use href="#tree" transform="translate(1044 64) scale(1.4)"/><use href="#tree" transform="translate(1071 48) scale(1.7)"/><use href="#tree" transform="translate(1104 63) scale(1.4)"/>
+<path d="M650 180Q790 170 917 137T1120 118V180Z"/></g>
+<path d="M965 127q-67 19-14 27t-31 26" fill="none" stroke="#e4d6a8" stroke-width="4"/>
+<path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect width="1120" height="180" fill="url(#mist)"/></svg></section>
+<div class="line"><h2><span id="heading">最新资讯</span><span id="count"></span></h2><div class="actions"><button hidden id="migrate">导入旧收藏</button><button id="export"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>导出列表</button><button hidden id="collect">↻ 立即采集</button></div></div>
+<input hidden type="file" accept=".txt" id="file"><div id="notice" role="status"></div>
+<div id="tools" class="line"><nav id="areas"><button class="active">全部</button><button>国内</button><button>海外</button></nav>
+<select id="source" aria-label="来源"><option value="">所有来源</option></select>
+<select id="order" aria-label="排序"><option>最新优先</option><option>最早优先</option></select>
+<input hidden type="date" id="day" title="按新闻发布时间筛选，清除日期显示全部" aria-label="发布日期"><input id="query" type="search" placeholder="搜索标题或来源…" aria-label="搜索标题或来源"></div>
+<div id="list"></div><footer id="footer">时间均为北京时间 · 点击标题查看原文 · 收藏仅保存在当前浏览器 · <a href="https://github.com/Yaxin0406/tiantian-xiaokan">项目源码</a></footer>
+</main>
+<dialog id="info"><div class="line"><h2>订阅源状态</h2><button id="close">关闭</button></div><div id="details"></div><small>时间为各源最近成功采集时间，数量为跨来源去重前的条数。缓存来自上次成功采集。</small></dialog>
+<script id="payload" type="application/json">{"rows": [{"title": "Grok AI 迎来“下饺子”式更新：马斯克剧透三连发，4.8 下周登场", "date": "2026-12-18 13:10", "url": "https://www.ithome.com/1/043/981.htm", "area": "国内", "source": "IT之家"}, {"title": "ChatGPT 智能体 Dots 登陆苹果 Apple Watch", "date": "2026-12-18 12:11", "url": "https://www.ithome.com/1/043/973.htm", "area": "国内", "source": "IT之家"}, {"title": "湖北重拳整治涉企网络黑嘴：一批 AI 造假抹黑、恶意拉踩账号依法遭罚", "date": "2026-12-18 11:55", "url": "https://www.ithome.com/1/043/946.htm", "area": "国内", "source": "IT之家"}, {"title": "好莱坞影星本 · 阿弗莱克认为 AI 并无意识：说到底只是浮点运算、线性代数", "date": "2026-12-18 11:53", "url": "https://www.ithome.com/1/043/940.htm", "area": "国内", "source": "IT之家"}, {"title": "比 Siri 好用：iPhone 版 Skydive AI 智能体 Poki 登场，动嘴就能刷小红书", "date": "2026-12-18 11:52", "url": "https://www.ithome.com/1/043/939.htm", "area": "国内", "source": "IT之家"}, {"title": "AI 原生汽车“超级具身智能”登场：首款“纯血豆包车型”赛力斯赛豆科技 AIVA ME7 官宣“生命进化日”活动 12 月 21 日举办", "date": "2026-12-18 11:45", "url": "https://www.ithome.com/1/043/936.htm", "area": "国内", "source": "IT之家"}, {"title": "欧洲重回开源前沿竞争：Mistral 预览 DeepSeek V4.1 Flash 1214 同档模型", "date": "2026-12-18 11:26", "url": "https://www.ithome.com/1/043/930.htm", "area": "国内", "source": "IT之家"}, {"title": "动嘴不动手：iPhone Duo 版 Skydive 上线，让 AI 听话自动加购星巴克", "date": "2026-12-18 11:23", "url": "https://www.ithome.com/1/043/927.htm", "area": "国内", "source": "IT之家"}, {"title": "国内首个物理 AI 原生智能计算架构：地平线推出“BPU 黎曼”，征程 7P 首搭", "date": "2026-12-18 10:50", "url": "https://www.ithome.com/1/043/914.htm", "area": "国内", "source": "IT之家"}, {"title": "曾因使用 AI 遭差评的游戏开发商 Paradox 在内部强推 AI，“拒绝使用会有后果”", "date": "2026-12-18 10:43", "url": "https://www.ithome.com/1/043/906.htm", "area": "国内", "source": "IT之家"}, {"title": "地平线余凯：智驾行业过度营销算力现象正在透支用户信任，呼吁算力回归真实", "date": "2026-12-18 10:30", "url": "https://www.ithome.com/1/043/877.htm", "area": "国内", "source": "IT之家"}, {"title": "调查显示：AI 用得越顺手，打工人越怕被觉得“没本事”", "date": "2026-12-18 10:21", "url": "https://www.ithome.com/1/043/867.htm", "area": "国内", "source": "IT之家"}, {"title": "“星际之门”迎关键进展，甲骨文给 OpenAI 建的千亿美元级数据中心配套天然气管道获批", "date": "2026-12-18 10:16", "url": "https://www.ithome.com/1/043/853.htm", "area": "国内", "source": "IT之家"}, {"title": "砸 1 亿美元求验证：Anthropic 动用数千个智能体挖出数百条生物学线索，开放目录 Claude Conjectures 让人类跑实验", "date": "2026-12-18 10:13", "url": "https://www.ithome.com/1/043/850.htm", "area": "国内", "source": "IT之家"}, {"title": "LG 推出内置 AI 的 45 英寸 5K2K 显示器：边打游戏边问攻略，不用切屏", "date": "2026-12-18 10:12", "url": "https://www.ithome.com/1/043/849.htm", "area": "国内", "source": "IT之家"}, {"title": "工信部：加强电话卡入网风控和渠道管理，强化终端反诈防护能力，加快推进 AI 赋能反诈治理", "date": "2026-12-18 09:35", "url": "https://www.ithome.com/1/043/837.htm", "area": "国内", "source": "IT之家"}, {"title": "明天考研首日：教育部呼吁广大考生诚信考试，强调严防利用 AI 大模型实施作弊", "date": "2026-12-18 09:33", "url": "https://www.ithome.com/1/043/835.htm", "area": "国内", "source": "IT之家"}, {"title": "Thinking Machines launches its real-time AI model in limited preview, about seven months after first showing it", "date": "2026-12-18 09:32", "url": "https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/", "area": "海外", "source": "TechCrunch"}, {"title": "人形机器人史上最全面的国家标准将至，工信部等九部门印发指南", "date": "2026-12-18 09:19", "url": "https://www.ithome.com/1/043/827.htm", "area": "国内", "source": "IT之家"}, {"title": "India’s deep tech ambitions collide with its VCs’ risk appetite", "date": "2026-12-18 09:02", "url": "https://techcrunch.com/2026/12/17/indias-deep-tech-ambitions-collide-with-its-vcs-risk-appetite/", "area": "海外", "source": "TechCrunch"}, {"title": "安卓版 OpenAI Skydive 登场：0.1 秒听懂指令，AI 可看菜单找最便宜拉面", "date": "2026-12-18 08:35", "url": "https://www.ithome.com/1/043/817.htm", "area": "国内", "source": "IT之家"}, {"title": "Grok offered suicide advice to a man who gambled away his savings, lawsuit says", "date": "2026-12-18 06:16", "url": "https://techcrunch.com/2026/12/17/grok-offered-suicide-advice-to-a-man-who-gambled-away-his-savings-lawsuit-says/", "area": "海外", "source": "TechCrunch"}, {"title": "Mercor acknowledges customers paused projects after security incident", "date": "2026-12-18 04:58", "url": "https://techcrunch.com/2026/12/17/mercor-acknowledges-customers-paused-projects-after-security-incident/", "area": "海外", "source": "TechCrunch"}, {"title": "Lutnick stands by embattled Nvidia CEO Jensen Huang", "date": "2026-12-18 04:52", "url": "https://techcrunch.com/2026/12/17/lutnick-stands-by-embattled-nvidia-ceo-jensen-huang/", "area": "海外", "source": "TechCrunch"}, {"title": "Lutnick says he will require tech to ‘brick’ chips and GPUs smuggled into China", "date": "2026-12-18 03:55", "url": "https://techcrunch.com/2026/12/17/lutnick-says-he-will-require-tech-to-brick-chips-and-gpus-smuggled-into-china/", "area": "海外", "source": "TechCrunch"}, {"title": "Small pipes could be a big business—if Autofac can automate it", "date": "2026-12-18 03:30", "url": "https://techcrunch.com/2026/12/17/small-pipes-could-be-a-big-business-if-autofac-can-automate-it/", "area": "海外", "source": "TechCrunch"}, {"title": "Mistral takes aim at China’s open AI dominance with two new models", "date": "2026-12-18 02:29", "url": "https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models/", "area": "海外", "source": "TechCrunch"}, {"title": "Lovable now lets you vibe-code native iOS and Android apps", "date": "2026-12-18 02:09", "url": "https://techcrunch.com/2026/12/17/lovable-now-lets-you-vibe-code-native-ios-and-android-apps/", "area": "海外", "source": "TechCrunch"}, {"title": "Meta’s Muse wants to be the voice of your app", "date": "2026-12-18 02:00", "url": "https://techcrunch.com/2026/12/17/metas-muse-wants-to-be-the-voice-of-your-app/", "area": "海外", "source": "TechCrunch"}, {"title": "Claude will now let you trigger tasks and write emails by voice", "date": "2026-12-18 02:00", "url": "https://techcrunch.com/2026/12/17/claude-will-now-let-you-trigger-tasks-and-write-emails-by-voice/", "area": "海外", "source": "TechCrunch"}, {"title": "Nvidia’s board told to testify publicly about chip smuggling next year", "date": "2026-12-18 01:42", "url": "https://techcrunch.com/2026/12/17/nvidias-board-told-to-testify-publicly-about-chip-smuggling-next-year/", "area": "海外", "source": "TechCrunch"}, {"title": "Global post-election report", "date": "2026-12-18 01:00", "url": "https://openai.com/index/global-post-election-report", "area": "海外", "source": "OpenAI"}, {"title": "Introducing EmbeddingGemma for Biomedicine", "date": "2026-12-18 01:00", "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/", "area": "海外", "source": "Google AI"}, {"title": "Try the new Google Finance app on iOS for real-time market data and instant insights.", "date": "2026-12-18 01:00", "url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/", "area": "海外", "source": "Google AI"}, {"title": "Pocket says it has sold 600k devices as it preps to launch an agent for work automation", "date": "2026-12-18 01:00", "url": "https://techcrunch.com/2026/12/17/pocket-says-it-has-sold-600k-devices-as-it-preps-to-launch-an-agent-for-work-automation/", "area": "海外", "source": "TechCrunch"}, {"title": "Frontier labs aren’t opening up AI chatbots for user safety testing", "date": "2026-12-17 23:21", "url": "https://techcrunch.com/2026/12/17/frontier-labs-arent-opening-up-ai-chatbots-for-user-safety-testing/", "area": "海外", "source": "TechCrunch"}, {"title": "Lutnick testifies on Megaspeed delay as senators ask, ‘Who knew what and when?’", "date": "2026-12-17 22:30", "url": "https://techcrunch.com/2026/12/17/lutnick-testifies-on-megaspeed-delay-as-senators-ask-who-knew-what-and-when/", "area": "海外", "source": "TechCrunch"}, {"title": "What artists taught us about creative tools in 2026", "date": "2026-12-17 22:00", "url": "https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026/", "area": "海外", "source": "Google AI"}, {"title": "推理成本不到7分钱！36B国产具身模型刷新榜单，现免费开放API", "date": "2026-12-17 19:50", "url": "https://www.qbitai.com/2026/12/517829.html", "area": "国内", "source": "量子位"}, {"title": "还在让AI当打字机？文明奇点照进现实，你的AI也可以自主研究量子物理", "date": "2026-12-17 19:48", "url": "https://www.qbitai.com/2026/12/517821.html", "area": "国内", "source": "量子位"}, {"title": "DeepSeek开源昇腾推理代码之后，轮到用国产大模型反过来优化国产芯片", "date": "2026-12-17 18:54", "url": "https://www.qbitai.com/2026/12/517805.html", "area": "国内", "source": "量子位"}, {"title": "迈向物理 AI 时代：威云创达探索空间智能与算力协同新路径", "date": "2026-12-17 18:00", "url": "https://www.qbitai.com/2026/12/517786.html", "area": "国内", "source": "量子位"}, {"title": "AIROB消费级四足机器人Brio首次公开亮相", "date": "2026-12-17 17:49", "url": "https://www.qbitai.com/2026/12/517780.html", "area": "国内", "source": "量子位"}, {"title": "OpenAI Skydive一夜创飞具身智能，宇树才是“大睡理论”面壁人", "date": "2026-12-17 17:34", "url": "https://www.qbitai.com/2026/12/517765.html", "area": "国内", "source": "量子位"}, {"title": "762秒出招94次！黑客攻击暴涨800%，「全球第一云」如何反击？", "date": "2026-12-17 15:50", "url": "https://www.qbitai.com/2026/12/517698.html", "area": "国内", "source": "量子位"}, {"title": "OmAI联汇正式发布 OttoPlex 御行F1 智飞盒子，构筑无人机具身智能通用大脑软硬一体布局！", "date": "2026-12-17 14:04", "url": "https://www.qbitai.com/2026/12/517693.html", "area": "国内", "source": "量子位"}, {"title": "覆盖 2.5 亿+真实源码，AnySearch 全面升级代码搜索能力", "date": "2026-12-17 13:39", "url": "https://www.qbitai.com/2026/12/517687.html", "area": "国内", "source": "量子位"}, {"title": "How Higgsfield built a fast-growing business around AI video", "date": "2026-12-17 12:53", "url": "https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video/", "area": "海外", "source": "TechCrunch"}, {"title": "腾讯混元发布Hy Image3.5，支撑精准可控的专业创作工作流", "date": "2026-12-17 11:24", "url": "https://www.qbitai.com/2026/12/517675.html", "area": "国内", "source": "量子位"}, {"title": "Meta’s Muse can now make images and videos, so brace for holiday AI slop", "date": "2026-12-17 09:09", "url": "https://techcrunch.com/2026/12/16/metas-muse-can-now-make-images-and-videos-so-brace-for-holiday-ai-slop/", "area": "海外", "source": "TechCrunch"}, {"title": "Former AI researchers allege OpenAI and Anthropic bent safety standards to stay competitive", "date": "2026-12-17 08:21", "url": "https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/", "area": "海外", "source": "TechCrunch"}, {"title": "PerfectTed is making AI everyone’s advantage", "date": "2026-12-17 08:00", "url": "https://openai.com/business/customer-stories/perfectted", "area": "海外", "source": "OpenAI"}, {"title": "Google launches Titanium, its first dedicated frontier cyber model", "date": "2026-12-17 06:01", "url": "https://techcrunch.com/2026/12/16/google-launches-titanium-its-first-dedicated-frontier-cyber-model/", "area": "海外", "source": "TechCrunch"}, {"title": "State AGs say they don’t need new laws to rein in frontier AI", "date": "2026-12-17 04:48", "url": "https://techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai/", "area": "海外", "source": "TechCrunch"}, {"title": "Advancing frontier cyber defense with Gemini Titanium", "date": "2026-12-17 00:00", "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/", "area": "海外", "source": "Google AI"}, {"title": "How Deutsche Telekom turns conversation into connection", "date": "2026-12-16 08:00", "url": "https://openai.com/business/customer-stories/deutsche-telekom-iaw", "area": "海外", "source": "OpenAI"}, {"title": "How Brex is testing Daybreak to speed up security reviews", "date": "2026-12-16 08:00", "url": "https://openai.com/business/customer-stories/brex-daybreak-security-reviews", "area": "海外", "source": "OpenAI"}, {"title": "The judgement bubble", "date": "2026-12-16 02:00", "url": "https://openai.com/index/the-judgement-bubble", "area": "海外", "source": "OpenAI"}, {"title": "Dynamic Weird Machine Programming", "date": "2026-12-16 02:00", "url": "https://openai.com/index/dynamic-weird-machine-programming", "area": "海外", "source": "OpenAI"}, {"title": "A more helpful creative agent in Google Flow", "date": "2026-12-16 02:00", "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/", "area": "海外", "source": "Google AI"}, {"title": "How Gemini 4 is helping scientists accelerate their research", "date": "2026-12-16 01:30", "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/", "area": "海外", "source": "Google AI"}, {"title": "How scientists really use AI, according to new data", "date": "2026-12-15 23:00", "url": "https://blog.google/innovation-and-ai/technology/ai/ai-science-research-december-2026/", "area": "海外", "source": "Google AI"}, {"title": "3 things we learned from 60 million AI interactions", "date": "2026-12-15 22:00", "url": "https://blog.google/innovation-and-ai/technology/ai/ai-economy-atlas-december-2026/", "area": "海外", "source": "Google AI"}, {"title": "How Meesho lets AI clear low-risk pull requests", "date": "2026-12-15 16:00", "url": "https://openai.com/business/customer-stories/meesho-code-review-codex", "area": "海外", "source": "OpenAI"}, {"title": "AI use is accelerating. So is the gap between companies.", "date": "2026-12-15 14:00", "url": "https://openai.com/index/enterprise-ai-in-2027", "area": "海外", "source": "OpenAI"}, {"title": "OpenAI and NORAD bring more holiday magic to “NORAD Tracks Santa”", "date": "2026-12-15 04:00", "url": "https://openai.com/index/norad-tracks-santa-2026", "area": "海外", "source": "OpenAI"}, {"title": "Meet Skydive", "date": "2026-12-15 02:00", "url": "https://openai.com/index/meet-skydive", "area": "海外", "source": "OpenAI"}, {"title": "Is insurance the answer?", "date": "2026-12-15 02:00", "url": "https://openai.com/index/is-insurance-the-answer", "area": "海外", "source": "OpenAI"}, {"title": "Preserving human understanding in the age of superintelligence", "date": "2026-12-14 20:00", "url": "https://openai.com/index/preserving-human-understanding", "area": "海外", "source": "OpenAI"}, {"title": "How teams across MIXI build software with Codex", "date": "2026-12-14 08:00", "url": "https://openai.com/business/customer-stories/mixi-codex", "area": "海外", "source": "OpenAI"}, {"title": "At CodeRabbit, a designer turns ideas into software with Codex", "date": "2026-12-14 08:00", "url": "https://openai.com/business/customer-stories/coderabbit-design-production-codex", "area": "海外", "source": "OpenAI"}, {"title": "Ollive AI keeps agents in check with the Decisions API and Codex", "date": "2026-12-14 08:00", "url": "https://openai.com/business/customer-stories/ollive-ai-decisions-api", "area": "海外", "source": "OpenAI"}, {"title": "Introducing GPT‑6.3 Astra", "date": "2026-12-12 03:00", "url": "https://openai.com/index/introducing-gpt-6-3-astra", "area": "海外", "source": "OpenAI"}, {"title": "How Mozilla used GPT-6 Cyber to find 146 Firefox bugs", "date": "2026-12-11 08:00", "url": "https://openai.com/business/customer-stories/mozilla-firefox-security", "area": "海外", "source": "OpenAI"}, {"title": "New updates to SynthID Detector", "date": "2026-12-11 01:00", "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/", "area": "海外", "source": "Google AI"}, {"title": "Playground is expanding to more countries and languages around the world.", "date": "2026-12-11 01:00", "url": "https://blog.google/innovation-and-ai/technology/ai/playground-expansion/", "area": "海外", "source": "Google AI"}, {"title": "Search Live adds new visual responses for your voice conversations.", "date": "2026-12-11 01:00", "url": "https://blog.google/products-and-platforms/products/search/search-live-visual-responses-gemini-4-live/", "area": "海外", "source": "Google AI"}, {"title": "Our work with the Farm Bureau to support U.S. farmers", "date": "2026-12-11 00:00", "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/american-farm-bureau-federation-partnership/", "area": "海外", "source": "Google AI"}, {"title": "Investing in San Francisco", "date": "2026-12-10 23:00", "url": "https://openai.com/index/investing-in-san-francisco-housing", "area": "海外", "source": "OpenAI"}, {"title": "Honoring human rights defenders", "date": "2026-12-10 22:00", "url": "https://openai.com/index/honoring-human-rights-defenders", "area": "海外", "source": "OpenAI"}, {"title": "Additional privacy information for Australian users", "date": "2026-12-10 20:00", "url": "https://openai.com/policies/au-privacy-information", "area": "海外", "source": "OpenAI"}, {"title": "Reconstructing molecular structures with AI", "date": "2026-12-10 16:00", "url": "https://openai.com/index/reconstructing-molecular-structures-with-ai", "area": "海外", "source": "OpenAI"}, {"title": "Try your Google AI Ultra plan in eligible coding agents", "date": "2026-12-10 06:30", "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/", "area": "海外", "source": "Google AI"}, {"title": "OpenAI and Moonshot partner to introduce earlier interventions to help prevent violence-related harm", "date": "2026-12-10 02:00", "url": "https://openai.com/index/violence-interventions-in-chatgpt", "area": "海外", "source": "OpenAI"}, {"title": "We’re co-designing an AI research assistant for policymakers.", "date": "2026-12-10 01:00", "url": "https://blog.google/innovation-and-ai/models-and-research/google-research/policy-compass-south-africa-ai-research/", "area": "海外", "source": "Google AI"}, {"title": "How Mazda and OpenAI are rethinking automotive design with Astra", "date": "2026-12-10 00:00", "url": "https://openai.com/index/mazda-openai-automotive-design-astra", "area": "海外", "source": "OpenAI"}, {"title": "How much water and electricity does AI use?", "date": "2026-12-09 17:00", "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use", "area": "海外", "source": "OpenAI"}, {"title": "Scaling a coordinated response to critical vulnerabilities", "date": "2026-12-09 02:00", "url": "https://openai.com/index/vulnerability-response-with-ai", "area": "海外", "source": "OpenAI"}, {"title": "Create and edit images in Search with Nano Banana 3, our best image model yet.", "date": "2026-12-09 01:00", "url": "https://blog.google/products-and-platforms/products/search/nano-banana-3-search/", "area": "海外", "source": "Google AI"}, {"title": "See what worked in 2026 before you plan 2027, with Ask Advisor in Google Analytics.", "date": "2026-12-09 01:00", "url": "https://blog.google/products/marketingplatform/analytics/end-of-year-analytics/", "area": "海外", "source": "Google AI"}, {"title": "Perplexity builds and secures AI search with Codex and Daybreak", "date": "2026-12-08 16:00", "url": "https://openai.com/business/customer-stories/perplexity-builds-and-secures-codex", "area": "海外", "source": "OpenAI"}, {"title": "Millennium expands access to OpenAI models and expertise", "date": "2026-12-08 13:00", "url": "https://openai.com/index/millennium-expands-openai-access", "area": "海外", "source": "OpenAI"}, {"title": "Join Google and Kaggle’s new AI Evaluation Intensive", "date": "2026-12-08 02:00", "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/", "area": "海外", "source": "Google AI"}, {"title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography", "date": "2026-12-05 17:00", "url": "https://openai.com/index/joint-statement-recent-advances-cryptography", "area": "海外", "source": "OpenAI"}, {"title": "Expanding AI access for California’s public servants", "date": "2026-12-05 00:00", "url": "https://openai.com/index/expanding-ai-access-california-government", "area": "海外", "source": "OpenAI"}, {"title": "Sierra completes 3 months of work in 2 days with Codex", "date": "2026-12-04 08:00", "url": "https://openai.com/business/customer-stories/sierra-internal-ai-codex", "area": "海外", "source": "OpenAI"}, {"title": "Introducing mid-conversation instructions in the Gemini API", "date": "2026-12-04 02:00", "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/", "area": "海外", "source": "Google AI"}, {"title": "The latest AI news we announced in November 2026", "date": "2026-12-04 01:00", "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/", "area": "海外", "source": "Google AI"}, {"title": "3 Gemini holiday trends — and prompts to try", "date": "2026-12-03 22:00", "url": "https://blog.google/innovation-and-ai/products/gemini-app/holiday-trends-tips-prompts-2026/", "area": "海外", "source": "Google AI"}], "status": {"量子位": ["成功", "2026-12-18 13:17", 10], "IT之家": ["成功", "2026-12-18 13:17", 19], "OpenAI": ["成功", "2026-12-18 13:17", 30], "Google AI": ["成功", "2026-12-18 13:17", 20], "TechCrunch": ["成功", "2026-12-18 13:17", 20]}, "time": "2026-12-18 13:17"}</script>
+<script>
+
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("payload").textContent);
+const colors={"量子位":["量","#4c43c5","#eeeaff"],"IT之家":["IT","#cb3349","#ffebee"],"OpenAI":["O","#107769","#daf5ed"],"Google AI":["G","#2867c7","#e4eeff"],"TechCrunch":["TC","#188144","#e3f6e4"]};
+let saved={},only=false,area="全部",visible=[];
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ parent.append(el);
+ return el;
+}
+function updateHeader(){
+ const previous=$("source").value;
+ $("details").replaceChildren();
+ $("source").length=1;
+ $("health").style.removeProperty("--dot");
+const sources=Object.entries(data.status);
+const ok=sources.filter(([,v])=>v[0]==="成功").length;
+$("health").textContent=ok+" / "+sources.length+" 来源已采集  ›";
+if(ok<sources.length)$("health").style.setProperty("--dot","#e89a27");
+$("health").onclick=()=>$("info").showModal();
+$("close").onclick=()=>$("info").close();
+$("stamp").textContent="展示版 · 采集于 "+data.time+" · 北京时间";
+const domestic=data.rows.filter(r=>r.area==="国内").length;
+$("stats").innerHTML='<span><b>'+data.rows.length+'</b>条资讯</span><span>国内 <b>'+domestic+'</b></span><span>海外 <b>'+(data.rows.length-domestic)+'</b></span>';
+
+for(const [name,[state,time,n]] of sources){
+ $("source").add(new Option(name,name));
+ add($("details"),"p",name+" · "+state+" · "+n+" 条 "+time);
+}
+$("source").value=previous;
+}
+function loadSaved(){
+ if(data.dynamic){
+   saved=Object.fromEntries(data.rows.filter(r=>r.saved).map(r=>[r.url,r]));
+   return;
+ }
+ try{saved=JSON.parse(localStorage.getItem("island.saved.v1")||"{}")}catch{}
+}
+
+async function post(path,body){
+ const res=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(res.status===413)throw Error("文件太大，请分批导入。");
+ if(!res.headers.get("content-type")?.includes("application/json"))throw Error("操作失败，请检查本地服务并刷新。");
+ const result=await res.json();
+ if(!res.ok)throw Error(result.message||"操作失败，请重试");
+ return result;
+}
+async function runTask(path,body){
+ const btn=$("collect");
+ btn.disabled=$("migrate").disabled=true;
+ btn.textContent=path==="collect"?"采集中…":"导入中…";
+ $("notice").textContent=path==="collect"?"正在读取订阅源，原有新闻仍可查看。":"正在核对旧收藏…";
+ try{
+  const result=await post(path,body);
+  Object.assign(data,result.data);
+  updateHeader();loadSaved();render();
+  $("notice").textContent=result.message;
+ }catch(err){$("notice").textContent=err.message}
+ finally{btn.disabled=$("migrate").disabled=false;btn.textContent="↻ 立即采集"}
+}
+if(data.dynamic){
+ $("day").hidden=$("collect").hidden=false;
+ $("footer").textContent="按北京时间筛选发布日期 · 清除日期可查看全部 · 数据保存在本机";
+ $("collect").onclick=()=>runTask("collect",{});
+ $("migrate").onclick=()=>{
+  $("notice").textContent="在原浏览器打开旧版 news.html，进入选题夹，清空筛选后导出列表，再选择该 TXT 文件。";
+  $("file").click();
+ };
+ $("file").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(file)await runTask("import",{text:await file.text()});
+ };
+ $("day").onchange=()=>render();
+}
+
+$("day").hidden=false;
+$("day").onchange=()=>render();
+updateHeader();loadSaved();
+function render(){
+ $("migrate").hidden=!only||!data.dynamic;
+ $("saved").textContent="选题夹 ("+Object.keys(saved).length+")";
+ $("heading").textContent=only?"我的选题":"最新资讯";
+ $("saved").classList.toggle("active",only);
+ $("all").classList.toggle("active",!only);
+ const q=$("query").value.trim().toLowerCase();
+ visible=(only?Object.values(saved):data.rows).filter(r=>
+ (!$("day").value||r.date.startsWith($("day").value))&&(area==="全部"||r.area===area)&&(!$("source").value||r.source===$("source").value)
+ &&(r.title+" "+r.source).toLowerCase().includes(q));
+ visible.sort((a,b)=>($("order").selectedIndex?1:-1)*a.date.localeCompare(b.date));
+ $("count").textContent=visible.length+" 条";
+ $("export").disabled=!visible.length;
+ const list=$("list");
+ list.replaceChildren();
+ if(!visible.length)add(list,"div",only&&!Object.keys(saved).length?"点资讯右侧的收藏图标，加入选题夹":"暂无资讯，请调整筛选条件或查看来源状态").id="empty";
+ for(const r of visible){
+  const row=add(list,"article","");
+  const [icon,fg,bg]=colors[r.source]||["AI","#415","#eee"];
+  const logo=add(row,"i",icon);
+  logo.style.setProperty("--fg",fg);logo.style.setProperty("--bg",bg);
+  const content=add(row,"div","");
+  const meta=add(content,"small","");
+  add(meta,"strong",r.source);
+  add(meta,"em",r.area);
+  add(meta,"span",r.date||"时间未知");
+  if(!only&&data.status[r.source]?.[0]==="缓存")add(meta,"em","缓存");
+  const link=add(content,"a",r.title);
+  if(/^https?:\/\//i.test(r.url))link.href=r.url;
+  link.target="_blank";link.rel="noopener noreferrer";
+  const btn=add(row,"button","");
+  const marked=!!saved[r.url];
+  btn.classList.toggle("active",marked);
+  btn.title=marked?"从选题夹移除":"加入选题夹";
+  btn.setAttribute("aria-label",btn.title);
+  btn.innerHTML='<svg viewBox="0 0 18 20"><path d="M3 2h12v16l-6-4-6 4Z" fill="'+(marked?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  add(btn,"span",marked?"已收藏":"收藏");
+  btn.onclick=async()=>{
+   if(data.dynamic){
+    btn.disabled=true;
+    try{
+     await post("save",{url:r.url,saved:!marked});
+     if(marked) delete saved[r.url]; else saved[r.url]=r;
+     render();
+    }catch(err){$("notice").textContent=err.message;btn.disabled=false}
+    return;
+   }
+   if(saved[r.url])delete saved[r.url];else saved[r.url]=r;
+   try{localStorage.setItem("island.saved.v1",JSON.stringify(saved))}
+   catch{alert("浏览器无法保存收藏，请在关闭前导出选题。")}
+   render();
+  };
+ }
+}
+$("areas").onclick=e=>{
+ if(e.target.tagName!=="BUTTON")return;
+ area=e.target.textContent;
+ for(const b of $("areas").children)b.classList.toggle("active",b===e.target);
+ $("source").value="";
+ render();
+};
+function switchTab(flag){
+ only=flag;$("day").value="";$("notice").textContent="";$("query").value="";$("areas").firstElementChild.click();
+}
+$("all").onclick=()=>switchTab(false);
+$("saved").onclick=()=>switchTab(true);
+$("source").onchange=$("order").onchange=$("query").oninput=render;
+$("export").onclick=()=>{
+ const body=visible.map(r=>r.title+"\n"+r.source+" · "+r.date+"\n"+r.url).join("\n\n");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([body],{type:"text/plain;charset=utf-8"}));
+ a.download=(only?"选题夹":"资讯")+"-"+data.time.slice(0,10)+".txt";
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+render();
+</script></html>
