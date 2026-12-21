@@ -59,7 +59,7 @@ def snapshot():
     with database() as db:
         meta = db.execute("SELECT * FROM latest").fetchone()
         rows = [dict(r) for r in db.execute(
-            "SELECT url,title,source,area,date,saved FROM articles ORDER BY date DESC,rowid")]
+            "SELECT url,title,source,area,date,first_seen,saved FROM articles ORDER BY date DESC,rowid")]
     return dict(dynamic=True, rows=rows, time=meta["time"] if meta else "尚未采集",
                 status=json.loads(meta["status"]) if meta else
                 {name: ["未采集", "", 0] for name in news.SOURCES})

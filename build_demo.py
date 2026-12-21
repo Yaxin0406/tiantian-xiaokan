@@ -1,34 +1,66 @@
-"""从本地 RSS 快照构建 GitHub Pages，仅读取公开字段。"""
+"""构建公开展示页或更新云端新闻。只接受公开 RSS 字段。"""
 import json
+import sys
 from urllib.parse import urlsplit
-from news import ROOT, OUT, SOURCES
+from pathlib import Path
+
+from news import ROOT, OUT, SOURCES, fetch_news
+
+DOCS = ROOT / 'docs'
+
+
+def combine(old, fresh):
+    """保留原始入库时间，单源失败时沿用其上次成功状态与文章。"""
+    rows, urls, titles = [], set(), set()
+    for batch in (old, fresh):
+        for item in batch.get('rows', []):
+            source = item['source']
+            url = item['url'].split('#')[0]
+            key = ''.join(item['title'].split()).casefold()
+            if source not in SOURCES or urlsplit(url).scheme not in ('http', 'https'):
+                continue
+            if not key or url in urls or key in titles:
+                continue
+            urls.add(url)
+            titles.add(key)
+            rows.append(dict(url=url, source=source, area=SOURCES[source][0],
+                             title=item['title'], date=item['date'],
+                             first_seen=item.get('first_seen', batch['time'])))
+    status = {}
+    for name in SOURCES:
+        state = fresh['status'].get(name, ['失败', '', 0])
+        last = old.get('status', {}).get(name)
+        if state[0] != '成功' and last and last[1]:
+            state = ['缓存', last[1], last[2]]
+        status[name] = state
+    if not rows or not any(s[0] == '成功' for s in status.values()):
+        raise ValueError('所有来源不可用，保留上一次快照')
+    return dict(time=fresh['time'], rows=rows, status=status)
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf8'))
 
 
 def build():
-    source = json.loads((OUT / 'news.json').read_text(encoding='utf-8'))
-    rows = []
-    for item in source['rows']:
-        if item['source'] not in SOURCES or urlsplit(item['url']).scheme not in ('http', 'https'):
-            continue
-        rows.append({k: item[k] for k in ('title', 'date', 'url', 'area', 'source')})
-    if not rows:
-        raise ValueError('没有新闻，保留上一次展示页')
-    data = dict(rows=rows, status=source['status'], time=source['time'])
-    template = (ROOT / 'dashboard.html').read_text(encoding='utf-8')
-    page = template.replace('__NEWS_DATA__', json.dumps(data, ensure_ascii=False).replace('<', r'\u003c'))
-    page = page.replace('上次采集 ', '展示版 · 采集于 ').replace('来源正常', '来源已采集')
-    page = page.replace('双击项目中的「更新新闻.bat」重新采集',
-                        '收藏仅保存在当前浏览器 · <a href="https://github.com/Yaxin0406/tiantian-xiaokan">项目源码</a>')
-    page = page.replace('updateHeader();loadSaved();\nfunction render()', '''
-$("day").hidden=false;
-$("day").onchange=()=>render();
-updateHeader();loadSaved();
-function render()''')
-    folder = ROOT / 'docs'
-    folder.mkdir(exist_ok=True)
-    (folder / 'index.html').write_text(page, encoding='utf-8')
-    print(len(rows), '条新闻已写入 docs/index.html')
+    data = combine({}, read(OUT / 'news.json'))
+    data['online'] = True
+    template = (ROOT / 'dashboard.html').read_text(encoding='utf8')
+    payload = json.dumps(data, ensure_ascii=False).replace('<', r'\u003c')
+    DOCS.mkdir(exist_ok=True)
+    (DOCS / 'index.html').write_text(template.replace('__NEWS_DATA__', payload), encoding='utf8')
 
 
 if __name__ == '__main__':
-    build()
+    if '--refresh' in sys.argv:
+        target = Path('feed/news.json')
+        if target.exists():
+            old = read(target)
+        else:
+            html = (DOCS / 'index.html').read_text(encoding='utf8')
+            old = json.loads(html.split('type="application/json">')[1].split('</script>')[0])
+        data = combine(old, fetch_news())
+        target.write_text(json.dumps(data, ensure_ascii=False), encoding='utf8')
+        print(len(data['rows']), data['time'])
+    else:
+        build()

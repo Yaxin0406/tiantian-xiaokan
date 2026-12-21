@@ -1,0 +1,40 @@
+name: 更新天天小看资讯
+on:
+  schedule:
+    - cron: '30 23 * * *'
+    - cron: '0 4,10,14 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/news.yml', 'news.py', 'build_demo.py', 'docs/index.html']
+permissions:
+  contents: write
+concurrency:
+  group: public-news
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 读取独立资讯分支
+        run: |
+          set -eu
+          if git ls-remote --exit-code --heads origin refs/heads/news-data; then
+            git fetch --depth=1 origin refs/heads/news-data
+            git worktree add --detach feed FETCH_HEAD
+          else
+            test "$?" = 2
+            git worktree add --detach feed HEAD
+            git -C feed switch --orphan news-data
+          fi
+      - name: 汇总公开 RSS 并保留历史
+        run: python3 build_demo.py --refresh
+      - name: 仅提交资讯 JSON
+        working-directory: feed
+        run: |
+          git add -- news.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "更新公开资讯"
+          git push origin HEAD:refs/heads/news-data

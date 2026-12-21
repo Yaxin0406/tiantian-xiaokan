@@ -51,6 +51,19 @@ article{padding:15px 12px;gap:4px}article i{display:none}article small{gap:6px;f
 #day{width:155px;background:white;padding:8px;margin:0;cursor:pointer}
 @media(max-width:1000px){#query{width:100%}#tools select{flex:1}}
 @media(max-width:790px){#day{width:100%}.actions button{font-size:13px;padding:8px 10px}#collect{min-width:92px}.actions{width:100%}.actions button{flex:auto}}
+#filters,#pages{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+#filters button,#filters select,#filters input,#pages button{font-size:13px;padding:7px 10px}
+#ranges{display:flex;gap:4px}#ranges button{border:none;background:transparent}
+#ranges .active{background:var(--teal);color:white}
+#reading{margin-left:auto}#filters #day{width:145px}
+#pages{justify-content:center;margin:22px 0 0}#pages button{min-width:34px}
+#pages .active{background:var(--teal);color:white}
+article.read a{color:#798881;font-weight:400}
+article .readToggle{padding:1px 6px;font-size:12px;border:0;color:var(--teal);background:var(--mint)}
+.read .readToggle{color:#637471;background:#f5f5f5}
+#stats span{white-space:nowrap}
+#reset{color:var(--teal);margin:10px auto}
+@media(max-width:790px){#filters{gap:6px}#ranges{width:100%;justify-content:space-between}#filters button{padding:7px}#reading{margin:0}#filters select{min-width:85px;flex:1}#pages{gap:4px}#pages button{padding:7px}article small{gap:5px}}
 </style>
 <header><div><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff0d6"/><circle cx="20" cy="15" r="8" fill="#f19b54"/><path fill="#19685e" d="M2 19q11-1 18 7 7-8 18-7l-3 11q-9 0-15 6-6-6-15-6Z"/><path d="M8 24q7 1 12 6 5-5 12-6" stroke="#fff7e5" stroke-width="2" fill="none"/></svg>天天小看</div>
 <nav><button id="all" class="active">看资讯</button><button id="saved">选题夹</button></nav>
@@ -78,13 +91,18 @@ article{padding:15px 12px;gap:4px}article i{display:none}article small{gap:6px;f
 <path d="M965 127q-67 19-14 27t-31 26" fill="none" stroke="#e4d6a8" stroke-width="4"/>
 <path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
 <rect width="1120" height="180" fill="url(#mist)"/></svg></section>
-<div class="line"><h2><span id="heading">最新资讯</span><span id="count"></span></h2><div class="actions"><button hidden id="migrate">导入旧收藏</button><button id="export"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>导出列表</button><button hidden id="collect">↻ 立即采集</button></div></div>
+<div id="newsTop" class="line"><h2><span id="heading">最新资讯</span><span id="count"></span></h2><div class="actions"><button hidden id="migrate">导入旧收藏</button><button id="export"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>导出列表</button><button hidden id="collect">↻ 立即采集</button></div></div>
 <input hidden type="file" accept=".txt" id="file"><div id="notice" role="status"></div>
 <div id="tools" class="line"><nav id="areas"><button class="active">全部</button><button>国内</button><button>海外</button></nav>
 <select id="source" aria-label="来源"><option value="">所有来源</option></select>
 <select id="order" aria-label="排序"><option>最新优先</option><option>最早优先</option></select>
-<input hidden type="date" id="day" title="按新闻发布时间筛选，清除日期显示全部" aria-label="发布日期"><input id="query" type="search" placeholder="搜索标题或来源…" aria-label="搜索标题或来源"></div>
-<div id="list"></div><footer id="footer">时间均为北京时间 · 点击标题查看原文 · 双击项目中的「更新新闻.bat」重新采集</footer>
+<input id="query" type="search" placeholder="搜索标题或来源…" aria-label="搜索标题或来源"></div>
+<div id="filters">
+<nav id="ranges" aria-label="发布日期"><button data-days="0" class="active">不限</button><button data-days="1">今天</button><button data-days="-1">昨天</button><button data-days="3">近3天</button><button data-days="7">近7天</button><button data-days="30">近30天</button></nav>
+<input type="date" id="day" aria-label="指定发布日期" title="按北京时间筛选发布日期">
+<select id="reading" aria-label="阅读状态"><option value="">全部状态</option><option value="no">只看未读</option><option value="yes">只看已读</option></select>
+<select id="size" aria-label="每页条数"><option value="20">20 条/页</option><option value="50">50 条/页</option><option value="100">100 条/页</option></select></div>
+<div id="list"></div><nav id="pages" aria-label="翻页"></nav><footer id="footer">时间均为北京时间 · 点击标题查看原文 · 双击项目中的「更新新闻.bat」重新采集</footer>
 </main>
 <dialog id="info"><div class="line"><h2>订阅源状态</h2><button id="close">关闭</button></div><div id="details"></div><small>时间为各源最近成功采集时间，数量为跨来源去重前的条数。缓存来自上次成功采集。</small></dialog>
 <script id="payload" type="application/json">__NEWS_DATA__</script>
@@ -112,8 +130,8 @@ if(ok<sources.length)$("health").style.setProperty("--dot","#e89a27");
 $("health").onclick=()=>$("info").showModal();
 $("close").onclick=()=>$("info").close();
 $("stamp").textContent="上次采集 "+data.time+" · 北京时间";
-const domestic=data.rows.filter(r=>r.area==="国内").length;
-$("stats").innerHTML='<span><b>'+data.rows.length+'</b>条资讯</span><span>国内 <b>'+domestic+'</b></span><span>海外 <b>'+(data.rows.length-domestic)+'</b></span>';
+const added=data.rows.filter(r=>(r.first_seen||data.time).startsWith(dayBJ())).length;
+$("stats").innerHTML='<span>累计 <b>'+data.rows.length+'</b></span><span title="今天首次采集到的条数，按北京时间计算">今日新增 <b>'+added+'</b></span><span>未读 <b id="unread"></b></span>';
 
 for(const [name,[state,time,n]] of sources){
  $("source").add(new Option(name,name));
@@ -145,13 +163,13 @@ async function runTask(path,body){
  try{
   const result=await post(path,body);
   Object.assign(data,result.data);
-  updateHeader();loadSaved();render();
+  updateHeader();loadSaved();restart();
   $("notice").textContent=result.message;
  }catch(err){$("notice").textContent=err.message}
  finally{btn.disabled=$("migrate").disabled=false;btn.textContent="↻ 立即采集"}
 }
 if(data.dynamic){
- $("day").hidden=$("collect").hidden=false;
+ $("collect").hidden=false;
  $("footer").textContent="按北京时间筛选发布日期 · 清除日期可查看全部 · 数据保存在本机";
  $("collect").onclick=()=>runTask("collect",{});
  $("migrate").onclick=()=>{
@@ -162,7 +180,47 @@ if(data.dynamic){
   const file=e.target.files[0];e.target.value="";
   if(file)await runTask("import",{text:await file.text()});
  };
- $("day").onchange=()=>render();
+
+}
+let page=1, days=0, read=new Set();
+try{read=new Set(JSON.parse(localStorage.getItem("tt.read.v1")||"[]"))}catch{}
+function dayBJ(offset=0){
+ return new Date(Date.now()+28800000+86400000*offset).toISOString().slice(0,10);
+}
+function restart(){page=1;render()}
+function range(n){
+ days=n;
+ for(const b of $("ranges").children)b.classList.toggle("active",Number(b.dataset.days)===n);
+}
+$("ranges").onclick=e=>{
+ if(!e.target.dataset.days)return;
+ $("day").value="";range(Number(e.target.dataset.days));restart();
+};
+$("day").onchange=()=>{range($("day").value?null:0);restart()};
+$("size").onchange=$("reading").onchange=restart;
+function paginate(total){
+ const bar=$("pages");bar.replaceChildren();
+ if(total<2)return;
+ function jump(n,label){
+  const btn=add(bar,"button",label);
+  btn.disabled=n<1||n>total;
+  if(n===page){btn.className="active";btn.setAttribute("aria-current","page")}
+  btn.onclick=()=>{page=n;render();$("newsTop").scrollIntoView()};
+ }
+ jump(page-1,"上一页");
+ const start=Math.max(1,Math.min(page-1,total-2));
+ for(let i=start;i<=Math.min(total,start+2);i++)jump(i,i);
+ jump(page+1,"下一页");
+ add(bar,"small","共 "+total+" 页");
+}
+if(data.online){
+ $("footer").textContent="北京时间 · 按发布日期筛选 · 阅读与收藏保存在本浏览器 · V1.3";
+ if(location.protocol==="https:")fetch("https://raw.githubusercontent.com/Yaxin0406/tiantian-xiaokan/news-data/news.json",{signal:AbortSignal.timeout(12000)})
+ .then(res=>res.json()).then(feed=>{
+   if(!feed.rows?.length||!feed.status||!feed.time)throw Error();
+   data.rows=feed.rows;data.time=feed.time;data.status=feed.status;
+   updateHeader();render();
+ }).catch(()=>{$("notice").textContent="暂时无法读取云端更新，正在显示随站点发布的快照。"});
 }
 updateHeader();loadSaved();
 function render(){
@@ -171,8 +229,13 @@ function render(){
  $("heading").textContent=only?"我的选题":"最新资讯";
  $("saved").classList.toggle("active",only);
  $("all").classList.toggle("active",!only);
+ $("unread").textContent=data.rows.filter(r=>!read.has(r.url)).length;
+ const from=days===-1?dayBJ(-1):dayBJ(1-days);
+ const until=dayBJ(days===-1?-1:0);
  const q=$("query").value.trim().toLowerCase();
  visible=(only?Object.values(saved):data.rows).filter(r=>
+ (!days||(r.date.slice(0,10)>=from&&r.date.slice(0,10)<=until))&&
+ (!$("reading").value||read.has(r.url)===($("reading").value==="yes"))&&
  (!$("day").value||r.date.startsWith($("day").value))&&(area==="全部"||r.area===area)&&(!$("source").value||r.source===$("source").value)
  &&(r.title+" "+r.source).toLowerCase().includes(q));
  visible.sort((a,b)=>($("order").selectedIndex?1:-1)*a.date.localeCompare(b.date));
@@ -181,7 +244,13 @@ function render(){
  const list=$("list");
  list.replaceChildren();
  if(!visible.length)add(list,"div",only&&!Object.keys(saved).length?"点资讯右侧的收藏图标，加入选题夹":"暂无资讯，请调整筛选条件或查看来源状态").id="empty";
- for(const r of visible){
+ if(!visible.length){
+  const reset=add($("empty"),"button","清除筛选");reset.id="reset";reset.onclick=()=>switchTab(only);
+ }
+ const size=Number($("size").value);
+ const total=Math.ceil(visible.length/size);
+ page=Math.max(1,Math.min(page,total));paginate(total);
+ for(const r of visible.slice((page-1)*size,page*size)){
   const row=add(list,"article","");
   const [icon,fg,bg]=colors[r.source]||["AI","#415","#eee"];
   const logo=add(row,"i",icon);
@@ -192,8 +261,20 @@ function render(){
   add(meta,"em",r.area);
   add(meta,"span",r.date||"时间未知");
   if(!only&&data.status[r.source]?.[0]==="缓存")add(meta,"em","缓存");
+  const seen=read.has(r.url);
+  row.classList.toggle("read",seen);
+  const toggle=add(meta,"button",seen?"已读":"未读");toggle.className="readToggle";
+  toggle.title=seen?"标为未读":"标为已读";
+  function mark(value){
+   if(value)read.add(r.url);else read.delete(r.url);
+   try{localStorage.setItem("tt.read.v1",JSON.stringify([...read]))}
+   catch{$("notice").textContent="浏览器未能保存阅读记录。"}
+   render();
+  }
+  toggle.onclick=()=>mark(!seen);
   const link=add(content,"a",r.title);
   if(/^https?:\/\//i.test(r.url))link.href=r.url;
+  link.onclick=()=>{if(!seen)setTimeout(()=>mark(true),0)};
   link.target="_blank";link.rel="noopener noreferrer";
   const btn=add(row,"button","");
   const marked=!!saved[r.url];
@@ -224,14 +305,15 @@ $("areas").onclick=e=>{
  area=e.target.textContent;
  for(const b of $("areas").children)b.classList.toggle("active",b===e.target);
  $("source").value="";
- render();
+ restart();
 };
 function switchTab(flag){
+ range(0);$("reading").value="";
  only=flag;$("day").value="";$("notice").textContent="";$("query").value="";$("areas").firstElementChild.click();
 }
 $("all").onclick=()=>switchTab(false);
 $("saved").onclick=()=>switchTab(true);
-$("source").onchange=$("order").onchange=$("query").oninput=render;
+$("source").onchange=$("order").onchange=$("query").oninput=restart;
 $("export").onclick=()=>{
  const body=visible.map(r=>r.title+"\n"+r.source+" · "+r.date+"\n"+r.url).join("\n\n");
  const a=document.createElement("a");
