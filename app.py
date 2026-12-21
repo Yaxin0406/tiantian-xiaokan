@@ -79,6 +79,16 @@ def prevent_cache(response):
     return response
 
 
+@app.get("/works/voice-ai/")
+def voice_article():
+    return (news.ROOT / "语音聊AI.html").read_text(encoding="utf-8")
+
+
+@app.get("/mic.svg")
+def cover():
+    return app.response_class((news.ROOT / "docs/mic.svg").read_bytes(), mimetype="image/svg+xml")
+
+
 @app.get("/")
 def index():
     template = (news.ROOT / "dashboard.html").read_text(encoding="utf-8")

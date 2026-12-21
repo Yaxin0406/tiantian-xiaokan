@@ -4,14 +4,19 @@
 
 **[在线体验](https://yaxin0406.github.io/tiantian-xiaokan/)**　·　[查看采集代码](news.py)　·　[查看本地服务](app.py)
 
+## 版本记录
+
+- **V1.4**　[作品库](https://yaxin0406.github.io/tiantian-xiaokan/#works) 和独立图文页 [跟 AI 聊天，说比打字好在哪？](https://yaxin0406.github.io/tiantian-xiaokan/works/voice-ai/)。首页右上角可查看版本记录。
+- **V1.3**　[自动采集](https://github.com/Yaxin0406/tiantian-xiaokan/actions/workflows/news.yml)、快捷日期、20/50/100 条分页和已读筛选。今日新增按北京时间首次采集统计，筛选日期按原文发布时间计算。阅读标记保存在当前浏览器。
+
 ## 选择使用方式
 
 | 功能 | 在线展示版 | 本地工作台 |
 | --- | --- | --- |
 | 搜索、筛选、查看原文、导出 TXT | 支持 | 支持 |
-| 资讯更新 | 构建时的新闻快照 | 点击「立即采集」 |
+| 资讯更新 | 北京时间 07:30、12:00、18:00、22:00 计划更新 | 点击「立即采集」 |
 | 收藏位置 | 当前浏览器 | 本机 SQLite 数据库 |
-| 跨日期去重与历史记录 | 仅展示快照内的内容 | 支持 |
+| 跨日期去重与历史记录 | 独立 news-data 分支 | 支持 |
 
 ## 本地启动
 
@@ -41,4 +46,4 @@ python -m venv .venv
 | `python news.py` | 采集并生成本地快照 |
 | `python build_demo.py` | 从快照重新构建公开的 `docs/index.html` |
 
-GitHub Pages 使用 `main` 分支的 `/docs`。更新展示内容时先检查生成文件，再提交并推送。数据库、缓存和密钥保留在本机，请勿上传 `instance/`、`output/` 或 `.env`。
+GitHub Pages 使用 `main` 分支的 `/docs`。打开公开页时加载 news-data 分支的 news.json。云端采集不依赖本地电脑，调度可能延迟。读取失败则回退到随站快照。修改作品或模板后运行构建命令，再检查并提交 docs。数据库、缓存和密钥保留在本机，请勿上传 `instance/`、`output/` 或 `.env`。

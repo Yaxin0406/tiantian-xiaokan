@@ -64,10 +64,31 @@ article .readToggle{padding:1px 6px;font-size:12px;border:0;color:var(--teal);ba
 #stats span{white-space:nowrap}
 #reset{color:var(--teal);margin:10px auto}
 @media(max-width:790px){#filters{gap:6px}#ranges{width:100%;justify-content:space-between}#filters button{padding:7px}#reading{margin:0}#filters select{min-width:85px;flex:1}#pages{gap:4px}#pages button{padding:7px}article small{gap:5px}}
+#version{padding:3px 9px;color:#326556;background:#ecf4ee;font-weight:600;border:none;font-size:12px;border-radius:16px}
+header>div{gap:24px}#health{margin-left:auto}
+#featured,.work{display:flex;gap:18px;align-items:center;border:1px solid #e5dfcf;background:linear-gradient(100deg,#fff6de,#fffdfa);border-radius:15px;padding:8px 22px;color:var(--ink);text-decoration:none}
+#featured{margin:-10px 0 22px}#featured img{width:74px}#featured strong{font-size:16px}
+#featured span{margin-left:auto;color:var(--teal);font-size:14px}
+#featured small,.work small{color:#99602d;font-weight:bold}
+#gallery{padding-bottom:32px}.work{padding:36px;margin:20px 0;gap:42px}
+.work img{width:34%}.work h3{font-size:clamp(22px,3vw,34px);line-height:1.35;margin:12px 0}
+.work p{color:#516461;max-width:38em}.work b{display:inline-block;background:var(--teal);border-radius:10px;color:white;padding:9px 17px}
+#featured:hover,.work:hover{border-color:#c4b38c}
+#history{max-width:min(450px,94vw)}
+#top{margin:20px auto 0}#newsTop{scroll-margin:12px}
+#filters{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:790px){
+header>div{gap:6px}header nav{justify-content:space-between}#health{font-size:12px;padding:6px 2px}
+#version{font-size:11px;padding:3px 6px}.brand{gap:4px;letter-spacing:0}.brand svg{width:31px}
+#featured{padding:10px;gap:10px;margin:0 0 18px}#featured strong{font-size:14px;display:block}#featured small{font-size:12px}#featured span{font-size:0}#featured span:after{content:"›";font-size:22px}#featured img{width:56px}
+.work{padding:24px;display:block}.work img{width:65%;display:block;margin:0 auto 20px}
+#filters select{min-width:0;padding-inline:5px}#filters #day{width:130px;min-width:0}
+header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3dbcc;border-radius:8px;padding:2px 4px}#stats span+span:before{margin-inline:5px}}
+@media(max-width:370px){#filters #day{width:100%}#ranges button{padding:5px}header nav{gap:0}}
 </style>
 <header><div><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff0d6"/><circle cx="20" cy="15" r="8" fill="#f19b54"/><path fill="#19685e" d="M2 19q11-1 18 7 7-8 18-7l-3 11q-9 0-15 6-6-6-15-6Z"/><path d="M8 24q7 1 12 6 5-5 12-6" stroke="#fff7e5" stroke-width="2" fill="none"/></svg>天天小看</div>
-<nav><button id="all" class="active">看资讯</button><button id="saved">选题夹</button></nav>
-<button id="health"></button></div></header>
+<nav><button id="all" class="active">看资讯</button><button id="saved">选题夹</button><button id="works">作品库</button></nav>
+<button id="health"></button><button id="version" title="查看版本记录">V1.4</button></div></header>
 <main>
 <section><div><small id="stamp"></small><h1>每天看点 AI</h1><div id="stats"></div></div>
 <svg viewBox="0 0 1120 180" preserveAspectRatio="none" aria-hidden="true">
@@ -91,6 +112,15 @@ article .readToggle{padding:1px 6px;font-size:12px;border:0;color:var(--teal);ba
 <path d="M965 127q-67 19-14 27t-31 26" fill="none" stroke="#e4d6a8" stroke-width="4"/>
 <path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
 <rect width="1120" height="180" fill="url(#mist)"/></svg></section>
+<div id="gallery" hidden>
+<div class="line"><h2>作品库 <small>01 篇</small></h2><small>天天小看原创图文</small></div>
+<a class="work" href="works/voice-ai/"><img src="mic.svg" alt="戴耳机的麦克风插画"><div>
+<small>AI 日常手记　/　01　·　8 张卡片</small>
+<h3>跟 AI 聊天，说比打字好在哪？</h3>
+<p>打字跟不上思路、说错了要改口、工位太安静怎么办？从三种办公室场景入手，试试能直接复制的对话模板。</p>
+<b>开始阅读　→</b></div></a></div>
+<div id="feed">
+<a id="featured" href="works/voice-ai/"><img src="mic.svg" alt=""><div><small>本期图文　/　8 张卡片　</small><strong>跟 AI 聊天，说比打字好在哪？</strong></div><span>去阅读　→</span></a>
 <div id="newsTop" class="line"><h2><span id="heading">最新资讯</span><span id="count"></span></h2><div class="actions"><button hidden id="migrate">导入旧收藏</button><button id="export"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>导出列表</button><button hidden id="collect">↻ 立即采集</button></div></div>
 <input hidden type="file" accept=".txt" id="file"><div id="notice" role="status"></div>
 <div id="tools" class="line"><nav id="areas"><button class="active">全部</button><button>国内</button><button>海外</button></nav>
@@ -102,8 +132,12 @@ article .readToggle{padding:1px 6px;font-size:12px;border:0;color:var(--teal);ba
 <input type="date" id="day" aria-label="指定发布日期" title="按北京时间筛选发布日期">
 <select id="reading" aria-label="阅读状态"><option value="">全部状态</option><option value="no">只看未读</option><option value="yes">只看已读</option></select>
 <select id="size" aria-label="每页条数"><option value="20">20 条/页</option><option value="50">50 条/页</option><option value="100">100 条/页</option></select></div>
-<div id="list"></div><nav id="pages" aria-label="翻页"></nav><footer id="footer">时间均为北京时间 · 点击标题查看原文 · 双击项目中的「更新新闻.bat」重新采集</footer>
+<div id="list"></div><nav id="pages" aria-label="翻页"></nav><button id="top">↑ 返回顶部</button></div><footer id="footer">时间均为北京时间 · 点击标题查看原文 · 双击项目中的「更新新闻.bat」重新采集</footer>
 </main>
+<dialog id="history"><div class="line"><h2>版本记录</h2><button id="dismiss">关闭</button></div>
+<p><strong>V1.4　作品库</strong><br>首页推荐、独立阅读链接、手机适配和版本记录。首篇图文带你练习语音聊 AI。</p>
+<p><strong>V1.3　新闻阅读</strong><br>云端定时采集、历史分页、已读筛选、快捷日期与今日新增统计。</p>
+<small>公开站计划每天 07:30、12:00、18:00、22:00 更新（北京时间）。本地工作台可手动采集。</small></dialog>
 <dialog id="info"><div class="line"><h2>订阅源状态</h2><button id="close">关闭</button></div><div id="details"></div><small>时间为各源最近成功采集时间，数量为跨来源去重前的条数。缓存来自上次成功采集。</small></dialog>
 <script id="payload" type="application/json">__NEWS_DATA__</script>
 <script>
@@ -213,9 +247,18 @@ function paginate(total){
  jump(page+1,"下一页");
  add(bar,"small","共 "+total+" 页");
 }
+$("version").onclick=()=>$("history").showModal();
+$("dismiss").onclick=()=>$("history").close();
+$("top").onclick=()=>window.scrollTo(0,0);
+if(location.protocol==="file:"){
+ const root=data.online?"./":"../docs/";
+ for(const a of document.querySelectorAll(".work,#featured")){
+  a.href=root+"works/voice-ai/index.html";a.querySelector("img").src=root+"mic.svg";
+ }
+}
 if(data.online){
- $("footer").textContent="北京时间 · 按发布日期筛选 · 阅读与收藏保存在本浏览器 · V1.3";
- if(location.protocol==="https:")fetch("https://raw.githubusercontent.com/Yaxin0406/tiantian-xiaokan/news-data/news.json",{signal:AbortSignal.timeout(12000)})
+ $("footer").textContent="北京时间 · 按发布日期筛选 · 阅读与收藏保存在本浏览器";
+ if(location.protocol==="https:")fetch("https://raw.githubusercontent.com/Yaxin0406/tiantian-xiaokan/news-data/news.json",{signal:window.AbortSignal?.timeout?.(12000)})
  .then(res=>res.json()).then(feed=>{
    if(!feed.rows?.length||!feed.status||!feed.time)throw Error();
    data.rows=feed.rows;data.time=feed.time;data.status=feed.status;
@@ -228,7 +271,13 @@ function render(){
  $("saved").textContent="选题夹 ("+Object.keys(saved).length+")";
  $("heading").textContent=only?"我的选题":"最新资讯";
  $("saved").classList.toggle("active",only);
- $("all").classList.toggle("active",!only);
+ const gallery=location.hash==="#works";
+ $("gallery").hidden=!gallery;
+ $("footer").hidden=gallery;
+ $("feed").hidden=gallery;
+ $("featured").hidden=only;
+ $("works").classList.toggle("active",gallery);
+ $("all").classList.toggle("active",!only&&!gallery);
  $("unread").textContent=data.rows.filter(r=>!read.has(r.url)).length;
  const from=days===-1?dayBJ(-1):dayBJ(1-days);
  const until=dayBJ(days===-1?-1:0);
@@ -311,8 +360,15 @@ function switchTab(flag){
  range(0);$("reading").value="";
  only=flag;$("day").value="";$("notice").textContent="";$("query").value="";$("areas").firstElementChild.click();
 }
-$("all").onclick=()=>switchTab(false);
-$("saved").onclick=()=>switchTab(true);
+function navigate(hash){
+ if(location.hash===hash)switchTab(hash==="#saved");
+ else location.hash=hash;
+}
+$("all").onclick=()=>navigate("#news");
+$("saved").onclick=()=>navigate("#saved");
+$("works").onclick=()=>navigate("#works");
+window.onhashchange=()=>{switchTab(location.hash==="#saved");window.scrollTo(0,0)};
+only=location.hash==="#saved";
 $("source").onchange=$("order").onchange=$("query").oninput=restart;
 $("export").onclick=()=>{
  const body=visible.map(r=>r.title+"\n"+r.source+" · "+r.date+"\n"+r.url).join("\n\n");

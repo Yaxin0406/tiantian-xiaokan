@@ -48,6 +48,12 @@ def build():
     template = (ROOT / 'dashboard.html').read_text(encoding='utf8')
     payload = json.dumps(data, ensure_ascii=False).replace('<', r'\u003c')
     DOCS.mkdir(exist_ok=True)
+    article = (ROOT / '语音聊AI.html').read_text(encoding='utf8')
+    cover = article.split('<svg class="hero"', 1)[1].split('</svg>', 1)[0]
+    work = DOCS / 'works' / 'voice-ai'
+    work.mkdir(parents=True, exist_ok=True)
+    (work / 'index.html').write_text(article, encoding='utf8')
+    (DOCS / 'mic.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg"' + cover + '</svg>', encoding='utf8')
     (DOCS / 'index.html').write_text(template.replace('__NEWS_DATA__', payload), encoding='utf8')
 
 
