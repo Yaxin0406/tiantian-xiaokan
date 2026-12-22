@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} · 天天小看</title>
+<style>
+body{margin:0;background:#f5f7f3;color:#183d38;font:16px/1.8 "Microsoft YaHei",sans-serif}
+main{max-width:780px;margin:32px auto;padding:0 16px}
+a{color:#11685a;text-underline-offset:4px}
+.paper{background:white;border-radius:20px;margin:20px 0;padding:clamp(18px,5vw,48px);overflow-wrap:anywhere}
+.cover{padding:30px;border-radius:18px;background:radial-gradient(circle at 85% 85%,#fff9d8 0 50px,transparent 51px),linear-gradient(145deg,#fff5df,#ffc191);margin-bottom:20px}
+.青山{background:linear-gradient(140deg,#e6f9ee,#93cabb)}.夜读{background:linear-gradient(130deg,#17343d,#426480);color:#fff6de}
+h1{line-height:1.45;font-size:clamp(23px,4vw,34px)}.copy{white-space:pre-wrap;line-height:2;font-size:18px}
+</style>
+<main><a href="{{ '/#works' if body else '/' }}">← 天天小看 · {{'作品库' if body else '资讯'}}</a>
+<div class="paper">
+{% if not body %}<div class="cover">资讯讨论 · {{links[0].source}}<h1>{{title}}</h1></div>{% endif %}
+{% if body %}<div id="slides"></div><script src="/cards.js"></script>
+<script>drawCards(document.querySelector("#slides"),{{title|tojson}},{{body|tojson}},{{style|tojson}},{{links|map(attribute='url')|list|tojson}})</script>
+<h3>文字版</h3><div class="copy">{% for line in body.splitlines() %}{% if line.startswith('## ') %}<strong>{{line[3:].split('｜')[0]}}</strong>{% else %}{{line}}{% endif %}<br>{% endfor %}</div><h3>参考资讯</h3>{% endif %}
+{% for item in links %}<div>{{item.date}}　<a href="{{item.url}}" target="_blank" rel="noopener noreferrer">{{item.title if body else '阅读原文'}} ↗</a></div>{% endfor %}
+</div>{{ panel|safe }}</main></html>

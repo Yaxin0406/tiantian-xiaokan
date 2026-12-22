@@ -1,0 +1,46 @@
+<style>
+#talk{box-sizing:border-box;max-width:780px;width:95%;margin:24px auto;padding:24px;border-radius:20px;background:white;color:#193c37;font:16px/1.7 "Microsoft YaHei",sans-serif}
+#talk button,#shareBox button{cursor:pointer;border:0;border-radius:10px;background:#17695e;color:white;padding:9px 15px;font:inherit}
+#talk small{color:#526c67}#talk textarea,#shareBox input{width:100%;box-sizing:border-box;border:1px solid #ceded9;padding:12px;font:inherit;margin:10px 0;border-radius:10px}
+#talk .stars button{padding:2px 5px;background:none;font-size:32px;color:#ccd6d1}#talk .stars button.on{color:#ed9f20}
+#talk p{border-top:1px solid #e2e9e7;padding:14px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+#shareBox{border:0;border-radius:16px;width:min(430px,80%)}#shareBox::backdrop{background:#122f3260}
+</style>
+<div id="talk">
+<button type="button" style="float:right" onclick="document.getElementById('shareBox').showModal()">分享链接</button>
+<strong>评论 · {{comments|length}}</strong><br>
+<small>{{rating[1] or '暂无'}} 分 · {{rating[0]}} 人评分</small>
+{% if user %}
+<div class="stars" role="group" aria-label="我的评分">{% for n in range(1,6) %}<button aria-label="{{n}} 星" data-star="{{n}}">★</button>{% endfor %}</div>
+<textarea maxlength="1000" rows="3" placeholder="哪些信息对你有帮助？也可以只打星。" aria-label="写评价"></textarea>
+<button id="sendReview">提交评价</button> <small id="reviewTip"></small>
+{% else %}<p><a href="/">登录后参与评论和评分</a></p>{% endif %}
+{% for item in comments %}<p><strong>{{item.name}}</strong>　<small>{{item.created}}</small><br>{{item.content}}</p>{% endfor %}
+</div>
+<dialog id="shareBox"><strong>分享链接</strong><input aria-label="分享链接" readonly><p>仅限这台电脑访问。作品需登录并订阅作者。</p>
+<button id="copyLink">复制链接</button> <button onclick="this.closest('dialog').close()">关闭</button></dialog>
+<script>
+(()=>{
+const box=document.querySelector("#shareBox input"), copyBtn=document.querySelector("#copyLink");
+box.value=location.href.split("#")[0];
+copyBtn.onclick=async()=>{box.select();try{await navigator.clipboard.writeText(box.value);copyBtn.textContent="已复制"}catch{copyBtn.textContent="请按 Ctrl+C"}};
+{% if user %}
+const stars=document.querySelectorAll("#talk [data-star]"), tip=document.querySelector("#reviewTip"),send=document.querySelector("#sendReview");
+let score={{rating[2] or 0}};
+function paint(){stars.forEach(b=>{b.classList.toggle("on",Number(b.dataset.star)<=score);b.setAttribute("aria-pressed",String(Number(b.dataset.star)===score))});tip.textContent=score?"我的评分 "+score+" 星":""}
+stars.forEach(b=>b.onclick=()=>{score=Number(b.dataset.star);paint()});paint();
+document.querySelector("#talk").addEventListener("keydown",e=>e.stopPropagation());
+send.onclick=async()=>{
+ const content=document.querySelector("#talk textarea").value.trim();
+ if(!score&&!content){tip.textContent="请点星或填写评论";return}
+ send.disabled=true;
+ try{
+ const r=await fetch("/api/respond",{method:"POST",headers:{"Content-Type":"application/json","X-Account":"{{user.id}}"},
+ body:JSON.stringify({target:{{target|tojson}},content,stars:score||null})});
+ if(!r.ok)throw Error();
+ location.hash="talk";location.reload()
+ }catch{tip.textContent="提交失败，请检查登录和订阅状态";send.disabled=false}
+};
+{% endif %}
+})();
+</script>

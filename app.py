@@ -1,5 +1,7 @@
 """天天小看：只在本机运行的选题台。"""
 import json
+import secrets
+from datetime import timedelta
 import re
 import sqlite3
 import threading
@@ -7,15 +9,20 @@ import webbrowser
 from contextlib import closing, contextmanager
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, request
+from flask import Flask, abort, request, session, g, redirect
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.serving import make_server
 
 import news
+import studio
 
 DB = news.ROOT / "instance" / "news.sqlite3"
 app = Flask(__name__, static_folder=None)
 app.config.update(MAX_CONTENT_LENGTH=2_000_000, TRUSTED_HOSTS=["127.0.0.1", "localhost"])
 collect_lock = threading.Lock()
+app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_NAME="tt_local",
+                  SESSION_COOKIE_SAMESITE="Strict", SESSION_COOKIE_HTTPONLY=True,
+                  PERMANENT_SESSION_LIFETIME=timedelta(hours=12))
 
 
 @contextmanager
@@ -23,6 +30,7 @@ def database():
     # 一个请求一个连接，发生异常就回滚本次修改。
     with closing(sqlite3.connect(DB, timeout=10)) as db:
         db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
         with db:
             yield db
 
@@ -49,17 +57,35 @@ def init():
           url TEXT PRIMARY KEY, title TEXT, title_key TEXT UNIQUE,
           source TEXT, area TEXT, date TEXT, first_seen TEXT, saved INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS latest(id INTEGER PRIMARY KEY, time TEXT, status TEXT);
+        CREATE TABLE IF NOT EXISTS users(
+          id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          password_hash TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS marks(
+          uid INTEGER REFERENCES users(id), url TEXT REFERENCES articles(url),
+          saved INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, PRIMARY KEY(uid,url));
+        CREATE TABLE IF NOT EXISTS authors(
+          code TEXT PRIMARY KEY, uid INTEGER UNIQUE NOT NULL REFERENCES users(id));
+        CREATE TABLE IF NOT EXISTS subscriptions(
+          uid INTEGER REFERENCES users(id), code TEXT REFERENCES authors(code), PRIMARY KEY(uid,code));
+        CREATE TABLE IF NOT EXISTS works(
+          slug TEXT PRIMARY KEY, code TEXT NOT NULL REFERENCES authors(code));
         """)
+        if "reset" not in [r[1] for r in db.execute("PRAGMA table_info(users)")]:
+            db.execute("ALTER TABLE users ADD COLUMN reset INTEGER NOT NULL DEFAULT 0")
+        db.executescript(studio.SCHEMA)
         seed = news.OUT / "news.json"
         if seed.exists() and not db.execute("SELECT 1 FROM latest").fetchone():
             store(db, json.loads(seed.read_text(encoding="utf-8")))
 
 
-def snapshot():
+def snapshot(uid):
     with database() as db:
         meta = db.execute("SELECT * FROM latest").fetchone()
-        rows = [dict(r) for r in db.execute(
-            "SELECT url,title,source,area,date,first_seen,saved FROM articles ORDER BY date DESC,rowid")]
+        rows = [dict(r) for r in db.execute("""
+            SELECT a.url,title,source,area,date,first_seen,
+                   coalesce(m.saved,0) saved, coalesce(m.seen,0) seen
+            FROM articles a LEFT JOIN marks m ON a.url=m.url AND m.uid=?
+            ORDER BY date DESC,a.rowid""", (uid,))]
     return dict(dynamic=True, rows=rows, time=meta["time"] if meta else "尚未采集",
                 status=json.loads(meta["status"]) if meta else
                 {name: ["未采集", "", 0] for name in news.SOURCES})
@@ -70,6 +96,81 @@ def local_only():
     if request.method == "POST" and (not request.is_json or
             request.headers.get("Origin", request.host_url.rstrip("/")) != request.host_url.rstrip("/")):
         abort(403)
+    if request.endpoint not in {"authenticate","wechat_pending","cover",None}:
+        with database() as db:
+            g.user = db.execute("""SELECT u.id,u.name,a.code AS author,
+                  EXISTS(SELECT 1 FROM subscriptions s JOIN works w ON s.code=w.code
+                         WHERE s.uid=u.id AND w.slug='voice-ai') AS subscribed
+                FROM users u LEFT JOIN authors a ON u.id=a.uid
+                WHERE u.id=? AND u.reset=0""", (session.get("uid"),)).fetchone()
+        if request.method=="POST" and (not g.user or
+                request.headers.get("X-Account", str(session.get("uid"))) != str(g.user["id"])):
+            return {"message":"请重新登录"}, 401
+        if request.endpoint in {"collect","import_saved"} and not g.user["author"]:
+            return {"message":"仅作者可使用此功能"},403
+
+
+def valid_password(value,name):
+    return (isinstance(value,str) and 12 <= len(value) <= 128
+            and name.casefold() not in value.casefold()
+            and all(re.search(rule,value) for rule in (r"[a-z]",r"[A-Z]",r"[0-9]",r"[^\w\s]|_")))
+
+
+RULE = "密码需 12–128 位，含大小写英文字母、数字和符号，不能包含用户名。"
+
+
+@app.post("/api/register")
+@app.post("/api/login")
+def authenticate():
+    body = request.get_json()
+    if not isinstance(body, dict) or not all(isinstance(body.get(k),str) for k in ("name","password")):
+        return {"message":"请输入用户名和密码"}, 400
+    name, password = body["name"].strip(), body["password"]
+    if not re.fullmatch(r"[一-鿿a-zA-Z0-9_-]{2,24}", name) or not 8 <= len(password) <= 128 or not password.strip():
+        return {"message":"用户名需 2–24 位中文、字母、数字、下划线或短横线，密码需 8–128 位。"}, 400
+    with database() as db:
+        if request.path == "/api/register":
+            if not valid_password(password,name):
+                return {"message":RULE},400
+            hashed = generate_password_hash(password, method="scrypt")
+            try:
+                uid = db.execute("INSERT INTO users(name,password_hash) VALUES(?,?)",
+                                 (name,hashed)).lastrowid
+            except sqlite3.IntegrityError:
+                return {"message":"用户名已使用，请更换或直接登录。"}, 409
+            if uid == 1:
+                db.execute("INSERT INTO marks(uid,url,saved) SELECT 1,url,1 FROM articles WHERE saved=1")
+        else:
+            user = db.execute("SELECT * FROM users WHERE name=?", (name,)).fetchone()
+            if not user or not check_password_hash(user["password_hash"], password):
+                return {"message":"用户名或密码错误"}, 401
+            uid = user["id"]
+            if user["reset"]:
+                new = body.get("newPassword")
+                if new is None:
+                    return {"message":"临时密码已验证，请设置新密码。"},428
+                if not valid_password(new,name) or new == password:
+                    return {"message":RULE+"请勿复用临时密码。"},400
+                if not db.execute("UPDATE users SET password_hash=?,reset=0 WHERE id=? AND reset=1",
+                                  (generate_password_hash(new),uid)).rowcount:
+                    return {"message":"密码已更新，请重新登录"},409
+    if request.path == "/api/login" and user["reset"]:
+        (DB.parent / f"临时登录-{uid}.txt").unlink(missing_ok=True)
+    session.clear()
+    session["uid"] = uid
+    return {"ok":True}
+
+
+@app.post("/api/logout")
+def logout():
+    session.clear()
+    return {"ok":True}
+
+
+@app.get("/api/wechat/login")
+@app.get("/api/wechat/callback")
+def wechat_pending():
+    return {"enabled":False,"message":"微信登录尚未接入，请使用本机账号。"}, 501
 
 
 @app.after_request
@@ -81,7 +182,29 @@ def prevent_cache(response):
 
 @app.get("/works/voice-ai/")
 def voice_article():
-    return (news.ROOT / "语音聊AI.html").read_text(encoding="utf-8")
+    if not g.user:
+        return redirect("/")
+    if not can_read():
+        return redirect("/#works")
+    html = (news.ROOT / "语音聊AI.html").read_text(encoding="utf-8")
+    return html.replace("← 天天小看 · 作品库","← 作品库　｜　作者 · 小看001").replace("@天天小看","@小看001").replace("</html>",studio.voice_panel()+"</html>")
+
+
+def can_read():
+    return g.user and (g.user["author"]=="小看001" or g.user["subscribed"])
+
+
+@app.post("/api/subscribe")
+def subscribe():
+    body=request.get_json()
+    if not isinstance(body,dict) or type(body.get("follow")) is not bool or g.user["author"]:
+        abort(400)
+    with database() as db:
+        if body["follow"]:
+            db.execute("INSERT OR IGNORE INTO subscriptions VALUES(?,?)",(g.user["id"],"小看001"))
+        else:
+            db.execute("DELETE FROM subscriptions WHERE uid=? AND code=?",(g.user["id"],"小看001"))
+    return {"ok":True}
 
 
 @app.get("/mic.svg")
@@ -91,9 +214,24 @@ def cover():
 
 @app.get("/")
 def index():
+    if not g.user:
+        return (news.ROOT / "login.html").read_text(encoding="utf-8")
+    return dashboard()
+
+
+@app.get("/guest")
+def guest():
+    return redirect("/") if g.user else dashboard()
+
+
+def dashboard():
     template = (news.ROOT / "dashboard.html").read_text(encoding="utf-8")
-    payload = json.dumps(snapshot(), ensure_ascii=False).replace("<", r"\u003c")
-    return template.replace("__NEWS_DATA__", payload)
+    account=dict(g.user) if g.user else dict(id=0,name="游客",author=None,subscribed=False)
+    account.update(studio.home(account,can_read()))
+    if not can_read():
+        template=re.sub(r'<a class="work".*?</a>|<a id="featured".*?</a>',"",template,flags=re.S)
+    payload = json.dumps(dict(snapshot(account["id"]), account=account), ensure_ascii=False).replace("<", r"\u003c")
+    return template.replace("</html>",'<script src="/cards.js"></script><script src="/studio.js"></script></html>').replace("__NEWS_DATA__", payload)
 
 
 @app.post("/api/collect")
@@ -107,19 +245,30 @@ def collect():
         ok = sum(s == "成功" for s, _, _ in data["status"].values())
         return {"message": f"{ok}/{len(news.SOURCES)} 个来源更新成功，新增 {added} 条。"
                 + ("未更新的来源保留历史数据。" if ok < len(news.SOURCES) else ""),
-                "data": snapshot()}
+                "data": snapshot(g.user["id"])}
     finally:
         collect_lock.release()
 
 
 @app.post("/api/save")
 def save():
+    return mark("saved")
+
+
+@app.post("/api/read")
+def read_status():
+    return mark("seen")
+
+
+def mark(field):
     body = request.get_json()
-    if not isinstance(body, dict) or not isinstance(body.get("url"), str) or type(body.get("saved")) is not bool:
+    if not isinstance(body, dict) or not isinstance(body.get("url"), str) or type(body.get(field)) is not bool:
         abort(400)
     with database() as db:
-        if not db.execute("UPDATE articles SET saved=? WHERE url=?",
-                          (body["saved"], body["url"])).rowcount:
+        if not db.execute(f"""INSERT INTO marks(uid,url,{field})
+                SELECT ?,url,? FROM articles WHERE url=?
+                ON CONFLICT(uid,url) DO UPDATE SET {field}=excluded.{field}""",
+                (g.user["id"],body[field],body["url"])).rowcount:
             abort(404)
     return {"ok": True}
 
@@ -147,16 +296,20 @@ def import_saved():
                 abort(400, description="请选择旧版选题夹导出的 TXT 文件。")
             row = dict(title=title, url=url, source=source, date=date, area=news.SOURCES[source][0])
             store(db, dict(rows=[row], time=news.datetime.now(news.BJ).strftime("%Y-%m-%d %H:%M")))
-            count += db.execute("""UPDATE articles SET saved=1 WHERE saved=0 AND url=COALESCE(
-                (SELECT url FROM articles WHERE url=?),(SELECT url FROM articles WHERE title_key=?))""",
-                (url.split("#")[0], "".join(title.split()).casefold())).rowcount
-    return {"message": f"已新增 {count} 条收藏，跳过 {len(blocks)-count} 条重复项。", "data": snapshot()}
+            count += db.execute("""INSERT INTO marks(uid,url,saved)
+                SELECT ?,url,1 FROM articles WHERE url=COALESCE(
+                (SELECT url FROM articles WHERE url=?),(SELECT url FROM articles WHERE title_key=?))
+                ON CONFLICT(uid,url) DO UPDATE SET saved=1 WHERE marks.saved=0""",
+                (g.user["id"],url.split("#")[0], "".join(title.split()).casefold())).rowcount
+    return {"message": f"已新增 {count} 条收藏，跳过 {len(blocks)-count} 条重复项。", "data": snapshot(g.user["id"])}
 
 
 @app.errorhandler(400)
 def bad_request(error):
     return {"message": error.description}, 400
 
+
+studio.install(app,database)
 
 if __name__ == "__main__":
     init()

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天天小看 · 本机账号</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f2;color:#193c38;font:15px/1.6 "Microsoft YaHei",sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px}
+main{background:white;width:min(100%,460px);border-radius:24px;overflow:hidden;box-shadow:0 16px 60px #234b4012;border:1px solid #dde6df}
+header{background:#fff1d9;position:relative;padding:27px 32px;height:145px;overflow:hidden;isolation:isolate}
+header svg{position:absolute;right:0;bottom:0;height:100%;width:150%;z-index:-1}
+h1{margin:0;font-size:28px;letter-spacing:2px}form{padding:25px 32px}nav{display:flex;border-bottom:1px solid #e0e8e4;margin-bottom:18px}
+button,input{font:inherit;border-radius:10px;width:100%;padding:11px;border:1px solid #cfdbd6;background:white;color:inherit}
+button{cursor:pointer;font-weight:bold}nav button{border:0;border-radius:0;color:#72857f}
+nav [aria-pressed=true]{border-bottom:3px solid #176b60;color:#176b60}input{margin:5px 0 15px}
+input:focus{outline:2px solid #69aa99}#submit{background:#15695e;color:white;border:0;margin-top:6px}
+small{display:block;color:#637770;margin:14px 0;text-align:center}#wx{font-size:14px;color:#437969;background:#f7fbf8}
+#msg{color:#a34723;font-size:14px;margin-top:9px}button:disabled{opacity:.6}
+</style>
+<main><header><svg viewBox="0 0 1120 180" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a7cdd0"/><stop offset=".58" stop-color="#ffdbb9"/><stop offset="1" stop-color="#ffe7bb"/></linearGradient>
+<linearGradient id="mist"><stop stop-color="#fff1d9"/><stop offset=".39" stop-color="#fff1d9"/><stop offset=".68" stop-color="#fff1d9" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fffac1"/><stop offset="1" stop-color="#ffda9c" stop-opacity="0"/></radialGradient>
+<g id="tree"><path d="M0 0l-8 23h4l-8 11h6l-10 15h32L6 34h6L4 23h4Z"/><path d="M0 40v20" stroke="currentColor" stroke-width="3"/></g>
+<path id="cloud" d="M0 25Q6 18 24 19Q36 4 56 13Q82 -15 110 12Q136 6 148 20L184 25Z"/>
+</defs>
+<rect width="1120" height="180" fill="url(#sky)"/>
+<circle cx="797" cy="90" r="150" fill="url(#glow)"/><circle cx="797" cy="90" r="46" fill="#fffad6"/>
+<g fill="#fff3dc"><use href="#cloud" transform="translate(439 23) scale(1.23 1)"/><use href="#cloud" transform="translate(928 18) scale(1.4 .94)"/><use href="#cloud" transform="translate(831 57) scale(.55 .4)"/></g>
+<path fill="#f0b890" d="M320 114Q512 47 634 93T824 102Q905 84 957 90T1120 55V180H320Z"/>
+<path fill="#94b9b3" d="M370 115Q492 133 601 94T776 109Q835 137 965 79T1120 80V180H370Z"/>
+<path fill="#6f9f99" d="M360 156Q527 72 685 129T947 115T1120 86V180H360Z"/>
+<path fill="#47817a" d="M420 182Q640 120 781 155Q860 154 953 123T1120 124V180Z"/>
+<g transform="translate(949 90)"><path fill="#fff0c9" d="M0 19l18-16 17 16v18H0Z"/><path fill="#efbe91" d="M35 18h36v19H35Z"/><path fill="#ad5239" d="M-5 20L17 0h40l19 20H34L17 5 1 20Z"/><path stroke="#39534a" stroke-width="7" d="M17 37V24m31 5v-7m12 7v-7"/></g>
+<g fill="#295f58" color="#295f58"><use href="#tree" transform="translate(934 78)"/><use href="#tree" transform="translate(916 100) scale(.7)"/><use href="#tree" transform="translate(1044 64) scale(1.4)"/><use href="#tree" transform="translate(1071 48) scale(1.7)"/><use href="#tree" transform="translate(1104 63) scale(1.4)"/>
+<path d="M650 180Q790 170 917 137T1120 118V180Z"/></g>
+<path d="M965 127q-67 19-14 27t-31 26" fill="none" stroke="#e4d6a8" stroke-width="4"/>
+<path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect width="1120" height="180" fill="url(#mist)"/></svg><h1>天天小看</h1>每天看点 AI</header>
+<form id="auth">
+<nav><button type="button" aria-pressed="true">登录</button><button type="button" aria-pressed="false">注册</button></nav>
+<label>用户名<input name="username" required minlength="2" maxlength="24" autocomplete="username" placeholder="2–24 位中文、字母、数字、_ 或 -"></label>
+<label>密码<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="至少 8 位"></label>
+<label id="change" hidden>新密码<input type="password" name="newPassword" maxlength="128" autocomplete="new-password"></label>
+<small hidden id="rules">密码 12–128 位，包含大小写英文字母、数字和符号，不能包含用户名。</small>
+<button id="submit">登录</button>
+<a href="/guest" style="display:block;text-align:center;color:#16695e;margin-top:14px">游客浏览资讯 →</a>
+<small>账号仅在本机使用 · 收藏和阅读记录按账号保存</small>
+<button type="button" id="wx">微信登录 · 暂未开通</button>
+<div id="msg" role="status"></div>
+</form></main>
+<script>
+const form=document.querySelector("form"), msg=document.querySelector("#msg"), btn=document.querySelector("#submit");
+let mode="login";
+const change=document.querySelector("#change"), rules=document.querySelector("#rules");
+const tabs=document.querySelectorAll("nav button");
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+ mode=i?"register":"login";
+ change.hidden=true;rules.hidden=!i;
+ form.elements.newPassword.required=false;
+ form.elements.newPassword.value="";
+ form.elements.password.minLength=i?12:8;
+ form.elements.password.placeholder=i?"请按下方规则设置密码":"请输入密码";
+ tabs.forEach(t=>t.setAttribute("aria-pressed",String(t===tab)));
+ form.elements.password.autocomplete=i?"new-password":"current-password";
+ btn.textContent=i?"注册并进入天天小看":"登录";
+ msg.textContent="";
+});
+document.querySelector("#wx").onclick=async()=>{
+ try{msg.textContent=(await (await fetch("/api/wechat/login")).json()).message}
+ catch{msg.textContent="请检查本机服务是否运行。"}
+};
+form.onsubmit=async e=>{
+ e.preventDefault();btn.disabled=true;
+ try{
+  const res=await fetch("/api/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name:form.elements.username.value,password:form.elements.password.value,
+    newPassword:change.hidden?undefined:form.elements.newPassword.value})});
+  if(res.status===428){
+   change.hidden=rules.hidden=false;
+   form.elements.newPassword.required=true;
+   form.elements.newPassword.focus();btn.textContent="更新密码并登录";
+  }
+  if(res.ok)location.replace("/");else msg.textContent=(await res.json()).message;
+ }catch{msg.textContent="连接失败，请检查本机服务。"}
+ finally{btn.disabled=false}
+};
+</script></html>
