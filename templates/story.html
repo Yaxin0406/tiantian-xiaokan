@@ -9,7 +9,7 @@ a{color:#11685a;text-underline-offset:4px}
 .青山{background:linear-gradient(140deg,#e6f9ee,#93cabb)}.夜读{background:linear-gradient(130deg,#17343d,#426480);color:#fff6de}
 h1{line-height:1.45;font-size:clamp(23px,4vw,34px)}.copy{white-space:pre-wrap;line-height:2;font-size:18px}
 </style>
-<main><a href="{{ '/#works' if body else '/' }}">← 天天小看 · {{'作品库' if body else '资讯'}}</a>
+<main><a href="{{ '/#works' if body else '/' }}">← 天天小看 · {{'小看图鉴' if body else '资讯'}}</a>
 <div class="paper">
 {% if not body %}<div class="cover">资讯讨论 · {{links[0].source}}<h1>{{title}}</h1></div>{% endif %}
 {% if body %}<div id="slides"></div><script src="/cards.js"></script>

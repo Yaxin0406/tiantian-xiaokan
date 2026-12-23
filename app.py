@@ -9,12 +9,13 @@ import webbrowser
 from contextlib import closing, contextmanager
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, request, session, g, redirect
+from flask import send_file, Flask, abort, request, session, g, redirect
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.serving import make_server
 
 import news
 import studio
+import mp_api
 
 DB = news.ROOT / "instance" / "news.sqlite3"
 app = Flask(__name__, static_folder=None)
@@ -73,6 +74,7 @@ def init():
         if "reset" not in [r[1] for r in db.execute("PRAGMA table_info(users)")]:
             db.execute("ALTER TABLE users ADD COLUMN reset INTEGER NOT NULL DEFAULT 0")
         db.executescript(studio.SCHEMA)
+        db.execute(mp_api.SCHEMA)
         seed = news.OUT / "news.json"
         if seed.exists() and not db.execute("SELECT 1 FROM latest").fetchone():
             store(db, json.loads(seed.read_text(encoding="utf-8")))
@@ -180,6 +182,13 @@ def prevent_cache(response):
     return response
 
 
+@app.get("/article.js")
+def wechat_article():
+    if not can_read():
+        abort(404)
+    return send_file(news.ROOT / "docs" / "article.js")
+
+
 @app.get("/works/voice-ai/")
 def voice_article():
     if not g.user:
@@ -187,7 +196,7 @@ def voice_article():
     if not can_read():
         return redirect("/#works")
     html = (news.ROOT / "语音聊AI.html").read_text(encoding="utf-8")
-    return html.replace("← 天天小看 · 作品库","← 作品库　｜　作者 · 小看001").replace("@天天小看","@小看001").replace("</html>",studio.voice_panel()+"</html>")
+    return html.replace("← 天天小看 · 小看图鉴","← 小看图鉴　｜　作者 · 小看001").replace("@天天小看","@小看001").replace("</html>",studio.voice_panel()+"</html>")
 
 
 def can_read():
@@ -232,6 +241,58 @@ def dashboard():
         template=re.sub(r'<a class="work".*?</a>|<a id="featured".*?</a>',"",template,flags=re.S)
     payload = json.dumps(dict(snapshot(account["id"]), account=account), ensure_ascii=False).replace("<", r"\u003c")
     return template.replace("</html>",'<script src="/cards.js"></script><script src="/studio.js"></script></html>').replace("__NEWS_DATA__", payload)
+
+
+SCHEDULE = ("07:30", "12:00", "18:00", "22:00")
+
+
+def due_slot(now):
+    today = now.astimezone(news.BJ)
+    slots = [today.strftime("%Y-%m-%d ") + t for t in SCHEDULE]
+    previous = (today - timedelta(days=1)).strftime("%Y-%m-%d ") + SCHEDULE[-1]
+    return max(t for t in [previous, *slots] if t <= today.strftime("%Y-%m-%d %H:%M"))
+
+
+def refresh_due(now):
+    if not collect_lock.acquire(blocking=False):
+        return
+    try:
+        with database() as db:
+            latest = db.execute("SELECT time,status FROM latest WHERE id=1").fetchone()
+        if latest:
+            last = latest["time"]
+            if last >= due_slot(now):
+                if any(s[0]=="成功" for s in json.loads(latest["status"]).values()):
+                    return
+                if last > (now.astimezone(news.BJ)-timedelta(minutes=10)).strftime("%Y-%m-%d %H:%M"):
+                    return
+        data = news.fetch_news()
+        with database() as db:
+            return store(db,data)
+    finally:
+        collect_lock.release()
+
+
+def auto_collect():
+    timer = threading.Event()
+    while True:
+        try:
+            refresh_due(news.datetime.now(news.BJ))
+        except Exception:
+            app.logger.exception("自动采集异常，稍后重试")
+        timer.wait(30)
+
+
+@app.get("/api/news-sync")
+def news_sync():
+    uid = g.user["id"] if g.user else 0
+    if request.args.get("uid") != str(uid):
+        return "", 401
+    with database() as db:
+        row = db.execute("SELECT time FROM latest WHERE id=1").fetchone()
+    if not row or row["time"] == request.args.get("since"):
+        return "", 204
+    return snapshot(uid)
 
 
 @app.post("/api/collect")
@@ -310,11 +371,13 @@ def bad_request(error):
 
 
 studio.install(app,database)
+mp_api.install(app,database,can_read)
 
 if __name__ == "__main__":
     init()
     server = make_server("127.0.0.1", 5050, app, threaded=True)
     url = "http://127.0.0.1:5050/"
     print("天天小看", url, "保持窗口运行，按 Ctrl+C 退出。")
+    threading.Thread(target=auto_collect, daemon=True, name="rss-auto").start()
     webbrowser.open(url)
     server.serve_forever()

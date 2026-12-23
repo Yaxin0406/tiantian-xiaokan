@@ -215,7 +215,7 @@ window.compose=function(url,p={}){
  const actions=block(d,"row actions");
  add(actions,"button","预览与下载").onclick=showPreview;
  for(const publish of [false,true]){
-  const b=add(actions,"button",publish?"发布到作品库":p.published?"撤回到草稿":"保存草稿");if(publish)b.className="primary";
+  const b=add(actions,"button",publish?"发布到小看图鉴":p.published?"撤回到草稿":"保存草稿");if(publish)b.className="primary";
   b.onclick=async()=>{
    if(!selected.size||!title.value.trim()||!body.value.trim()||gen.disabled)return alert("请选择资讯并完成标题及正文");
    if(publish&&!confirm("已核对内容，发布给本机订阅读者？"))return;

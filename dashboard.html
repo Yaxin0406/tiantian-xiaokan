@@ -94,9 +94,10 @@ header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3d
 .authorBox button{margin-left:auto;color:white;background:#17695e;white-space:nowrap}
 .authorBox small,.identity small{display:block}
 @media(max-width:790px){.identity summary span:last-child{max-width:8ch}.authorBox{padding:12px;gap:10px}.identity .face{width:30px;height:30px;font-size:17px}}
+@media(max-width:1000px){header nav{gap:7px}header>div{gap:10px}}@media(max-width:790px){header nav{gap:0}header nav button{padding-inline:2px;white-space:nowrap}}@media(max-width:360px){header nav button{font-size:13px;padding-inline:0}}
 </style>
 <header><div><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff0d6"/><circle cx="20" cy="15" r="8" fill="#f19b54"/><path fill="#19685e" d="M2 19q11-1 18 7 7-8 18-7l-3 11q-9 0-15 6-6-6-15-6Z"/><path d="M8 24q7 1 12 6 5-5 12-6" stroke="#fff7e5" stroke-width="2" fill="none"/></svg>天天小看</div>
-<nav><button id="all" class="active">看资讯</button><button id="saved">选题夹</button><button id="works">作品库</button></nav>
+<nav><button id="all" class="active">看资讯</button><button id="saved">选题夹</button><button id="works">小看图鉴</button><button id="mpTab">小看专栏</button></nav>
 <button id="health"></button><button id="version" title="查看版本记录">V1.4</button></div></header>
 <main>
 <section><div><small id="stamp"></small><h1>每天看点 AI</h1><div id="stats"></div></div>
@@ -121,8 +122,9 @@ header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3d
 <path d="M965 127q-67 19-14 27t-31 26" fill="none" stroke="#e4d6a8" stroke-width="4"/>
 <path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
 <rect width="1120" height="180" fill="url(#mist)"/></svg></section>
+<div id="mpMount" hidden></div>
 <div id="gallery" hidden>
-<div class="line"><h2>作品库 <small>01 篇</small></h2><small>天天小看原创图文</small></div>
+<div class="line"><h2>小看图鉴 <small>01 篇</small></h2><small>天天小看原创图文</small></div>
 <a class="work" href="works/voice-ai/"><img src="mic.svg" alt="戴耳机的麦克风插画"><div>
 <small>AI 日常手记　/　01　·　8 张卡片</small>
 <h3>跟 AI 聊天，说比打字好在哪？</h3>
@@ -144,10 +146,11 @@ header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3d
 <div id="list"></div><nav id="pages" aria-label="翻页"></nav><button id="top">↑ 返回顶部</button></div><footer id="footer">时间均为北京时间 · 点击标题查看原文 · 双击项目中的「更新新闻.bat」重新采集</footer>
 </main>
 <dialog id="history"><div class="line"><h2>版本记录</h2><button id="dismiss">关闭</button></div>
-<p><strong>V1.4　作品库</strong><br>首页推荐、独立阅读链接、手机适配和版本记录。首篇图文带你练习语音聊 AI。</p>
+<p><strong>V1.4　小看图鉴</strong><br>首页推荐、独立阅读链接、手机适配和版本记录。首篇图文带你练习语音聊 AI。</p>
 <p><strong>V1.3　新闻阅读</strong><br>云端定时采集、历史分页、已读筛选、快捷日期与今日新增统计。</p>
 <small>公开站计划每天 07:30、12:00、18:00、22:00 更新（北京时间）。本地工作台可手动采集。</small></dialog>
 <dialog id="info"><div class="line"><h2>订阅源状态</h2><button id="close">关闭</button></div><div id="details"></div><small>时间为各源最近成功采集时间，数量为跨来源去重前的条数。缓存来自上次成功采集。</small></dialog>
+<script src="mp.js"></script>
 <script id="payload" type="application/json">__NEWS_DATA__</script>
 <script>
 
@@ -172,7 +175,7 @@ $("health").textContent=ok+" / "+sources.length+" 来源正常  ›";
 if(ok<sources.length)$("health").style.setProperty("--dot","#e89a27");
 $("health").onclick=()=>$("info").showModal();
 $("close").onclick=()=>$("info").close();
-$("stamp").textContent="上次采集 "+data.time+" · 北京时间";
+$("stamp").textContent="上次采集 "+data.time+" · 北京时间"+(data.dynamic?"　服务运行时自动采集 07:30 / 12:00 / 18:00 / 22:00":"");
 const added=data.rows.filter(r=>(r.first_seen||data.time).startsWith(dayBJ())).length;
 $("stats").innerHTML='<span>累计 <b>'+data.rows.length+'</b></span><span title="今天首次采集到的条数，按北京时间计算">今日新增 <b>'+added+'</b></span><span>未读 <b id="unread"></b></span>';
 
@@ -238,7 +241,7 @@ if(data.dynamic){
  };
  $("health").hidden=$("export").hidden=!author;
  $("collect").hidden=!author;
- $("gallery").querySelector(".line").innerHTML="<h2>作品库</h2><small>天天小看原创图文</small>";
+ $("gallery").querySelector(".line").innerHTML="<h2>小看图鉴</h2><small>天天小看原创图文</small>";
  const card=document.createElement("div");card.className="authorBox";
  $("gallery").querySelector(".line").after(card);
  add(card,"span","🧑‍🎨").className="face";
@@ -322,7 +325,7 @@ function askLogin(){
  if(confirm("请先登录，登录后可收藏资讯、订阅作者和阅读作品。现在登录吗？"))location.href="/";
 }
 function guard(){
- if(visitor&&["#saved","#works"].includes(location.hash)){
+ if(visitor&&(["#saved","#works"].includes(location.hash)||location.hash.startsWith("#wechat"))){
   history.replaceState(null,"","#news");askLogin();
  }
 }
@@ -332,12 +335,18 @@ function render(){
  $("heading").textContent=only?"我的收藏":"最新资讯";
  $("saved").classList.toggle("active",only);
  const gallery=location.hash==="#works";
+ const readingArticle=location.hash.startsWith("#wechat");
+ $("mpMount").hidden=!readingArticle;
+ document.querySelector("main>section").hidden=readingArticle&&location.hash.startsWith("#wechat/")&&location.hash!=="#wechat/drafts";
+ $("mpTab").classList.toggle("active",readingArticle);
+ if(window.showMP)showMP();
+ else if(readingArticle)$("mpMount").textContent="请刷新页面以加载小看专栏。";
  $("gallery").hidden=!gallery;
- $("footer").hidden=gallery;
- $("feed").hidden=gallery;
+ $("footer").hidden=gallery||readingArticle;
+ $("feed").hidden=gallery||readingArticle;
  if($("featured"))$("featured").hidden=only;
  $("works").classList.toggle("active",gallery);
- $("all").classList.toggle("active",!only&&!gallery);
+ $("all").classList.toggle("active",!only&&!gallery&&!readingArticle);
  $("unread").textContent=data.rows.filter(r=>!read.has(r.url)).length;
  const from=days===-1?dayBJ(-1):dayBJ(1-days);
  const until=dayBJ(days===-1?-1:0);
@@ -436,6 +445,7 @@ function navigate(hash){
 }
 $("all").onclick=()=>navigate("#news");
 $("saved").onclick=()=>navigate("#saved");
+$("mpTab").onclick=()=>navigate("#wechat");
 $("works").onclick=()=>navigate("#works");
 window.onhashchange=()=>{guard();switchTab(location.hash==="#saved");window.scrollTo(0,0)};
 guard();
@@ -449,4 +459,34 @@ $("export").onclick=()=>{
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 render();
+if(data.dynamic){
+ let syncing=false, today=dayBJ();
+ async function syncNews(){
+  if(syncing||document.hidden||$("collect").disabled)return;
+  syncing=true;
+  try{
+   const since=data.time;
+   const res=await fetch("/api/news-sync?"+new URLSearchParams({since,uid:data.account.id}),{cache:"no-store",signal:AbortSignal.timeout(12000)});
+   if(res.status===401){location.reload();return}
+   if(!res.ok)throw Error();
+   if(res.status!==204){
+    const update=await res.json();
+    if(data.time!==since)return;
+    Object.assign(data,update);
+    read=new Set(data.rows.filter(r=>r.seen).map(r=>r.url));
+    loadSaved();
+   }
+   if(res.status!==204||today!==dayBJ()||$("stamp").dataset.offline){
+    today=dayBJ();delete $("stamp").dataset.offline;updateHeader();render();
+   }
+  }catch{
+   if(!$("stamp").dataset.offline){
+    $("stamp").dataset.offline="1";
+    $("stamp").textContent="本机服务连接中断 · 上次采集 "+data.time+" · 将自动重试";
+   }
+  }finally{syncing=false}
+ }
+ setInterval(syncNews,20000);
+ document.addEventListener("visibilitychange",syncNews);
+}
 </script></html>
