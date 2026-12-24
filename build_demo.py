@@ -31,7 +31,7 @@ def combine(old, fresh):
         state = fresh['status'].get(name, ['失败', '', 0])
         last = old.get('status', {}).get(name)
         if state[0] != '成功' and last and last[1]:
-            state = ['缓存', last[1], last[2]]
+            state = ['缓存', last[1], last[2], *state[3:]]
         status[name] = state
     if not rows or not any(s[0] == '成功' for s in status.values()):
         raise ValueError('所有来源不可用，保留上一次快照')
@@ -46,6 +46,7 @@ def build():
     data = combine({}, read(OUT / 'news.json'))
     data['online'] = True
     template = (ROOT / 'dashboard.html').read_text(encoding='utf8')
+    template = template.replace('<script src="v19.js">','<script src="voice-seed.js"></script><script src="v19.js">')
     payload = json.dumps(data, ensure_ascii=False).replace('<', r'\u003c')
     DOCS.mkdir(exist_ok=True)
     article = (ROOT / '语音聊AI.html').read_text(encoding='utf8')

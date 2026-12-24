@@ -3,7 +3,7 @@ import json
 import secrets
 from flask import request, g, abort, render_template, redirect, send_from_directory
 import news
-from writer import generate
+from writer import generate, write_column
 from article_reader import ReadError
 
 SCHEMA = """
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS ratings(target TEXT, uid INTEGER REFERENCES users(id)
 
 
 def now():
-    return news.datetime.now(news.BJ).strftime("%Y-%m-%d %H:%M")
+    return news.datetime.now(news.BJ).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def home(account, allowed):
@@ -152,6 +152,8 @@ def install(app,connect):
             if not isinstance(notes,str) or len(notes)>1200:
                 abort(400)
             try:
+                if data.get("column") is True:
+                    return write_column(rows,notes)
                 body=generate(rows,notes)
                 return {"body":body,"title":body.splitlines()[0].removeprefix("## ").split("｜")[0]
                         if len(rows)==1 else f"今天的 AI，有哪些新进展？"}

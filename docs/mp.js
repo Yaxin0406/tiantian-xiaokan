@@ -48,12 +48,24 @@ document.head.append(css)
 const make=(p,t,v='',c='')=>{let e=document.createElement(t);e.textContent=v;e.className=c;p.append(e);return e}
 const box=(p,c)=>make(p,'div','',c)
 const btn=(p,t,fn,c='')=>{let e=make(p,'button',t,c);e.onclick=fn;return e}
+function shareArticle(slug,live){
+ const url=new URL(location.href)
+ url.hash='wechat/read/'+encodeURIComponent(slug)
+ if(live)return window.shareWork(url.href)
+ if(slug!=='voice')return alert('这篇文章仅保存在本浏览器，无法生成跨设备链接。')
+ const d=make(host(),'dialog'),field=make(d,'input')
+ field.value=url.href;field.readOnly=true;field.style.width='100%'
+ const bar=box(d,'bar')
+ btn(bar,'复制链接',async e=>{field.select();try{await navigator.clipboard.writeText(field.value);e.target.textContent='已复制'}catch{alert('请手动复制链接')}})
+ btn(bar,'关闭',()=>d.close());d.onclose=()=>d.remove();d.showModal()
+}
 const go=s=>location.hash='wechat'+(s?'/'+s:'')
 const localItems=()=>{
  const items=JSON.parse(localStorage.getItem(key)||'[]')
  if(window.voiceSeed&&!items.some(x=>x.slug==='voice'))items.push(window.voiceSeed)
  return items
 }
+window.publicColumns=()=>localItems().filter(item=>item.published)
 async function get(s=''){
  const r=await fetch('/api/mp'+s,{cache:'no-store'})
  if(!r.ok)throw Error('文章暂时无法读取，请检查订阅状态。')
@@ -152,7 +164,7 @@ function compose(root,item,live){
  const title=field('title','在这里输入标题',100);title.className='mpTitle'
  make(form,'small','作者　小看001　 ·　 天天小看')
  make(form,'label','摘要')
- field('summary','文章列表中显示的导语，最多 160 字',160)
+ const summary=field('summary','文章列表中显示的导语，最多 160 字',160)
  make(form,'label','封面')
  const tools=box(form,'bar tools'),upload=make(tools,'input');upload.type='file';upload.accept='image/png,image/jpeg,image/webp';upload.style.display='none'
  btn(tools,'上传图片',()=>upload.click())
@@ -183,8 +195,27 @@ function compose(root,item,live){
  if(a.slug==='voice')make(form,'small','保留插画标记和每行开头的提示词、对话、数据及表格符号，可维持原有排版。')
  const count=make(row,'small','','end')
  const actions=box(top,'bar tools')
+ const seed=live&&!item?window.columnTopic:null
+ if(seed)delete window.columnTopic
+ function openWriter(){
+  window.compose(seed?.url||null,seed||{},(heading,text)=>{
+  if(!form.isConnected)return false
+  if((body.value.trim()||(!seed&&(title.value.trim()||summary.value.trim())))&&!confirm('替换编辑器中的标题、摘要和正文？保存前不会修改原文。'))return false
+  title.value=heading
+  summary.value=text.split('\n').find(s=>s.trim()&&!s.startsWith('#'))?.slice(0,120)||''
+  body.value=text
+  Object.assign(a,{title:heading,summary:summary.value,body:text})
+  dirty=true;renderPreview();return true
+  })
+ }
+ if(live)btn(actions,'AI 制作文章',openWriter,'go')
  const renderPreview=()=>{story(preview,a);count.textContent=(body.value.replace(/^\s*(?:## |\[插画：).*$/gm,'').match(/\p{Script=Han}/gu)||[]).length+' 个汉字';status.textContent=dirty?'未保存':'编辑中'}
  renderPreview()
+ if(seed){
+  title.value=a.title=seed.title
+  summary.value=a.summary=seed.notes.slice(0,160)
+  dirty=true;renderPreview();openWriter()
+ }
  async function save(pub){
   if(!a.title.trim()||(pub&&!a.body.trim()))return alert('请填写标题，发布前还需要填写正文。')
   if(!pub&&item?.published&&!confirm('撤回后读者将无法继续阅读，确认转为草稿？'))return
@@ -195,7 +226,7 @@ function compose(root,item,live){
   try{
    if(live)await post('mp',payload)
    else{
-    payload.slug||=crypto.randomUUID();payload.updated=new Date().toLocaleDateString()
+    payload.slug||=crypto.randomUUID();payload.updated=new Date(Date.now()+28800000).toISOString().slice(0,19).replace('T',' ')
     localStorage.setItem(key,JSON.stringify([payload,...localItems().filter(x=>x.slug!==payload.slug)]))
    }
    dirty=false;go(pub?'':'drafts')
@@ -243,6 +274,7 @@ return async function show(){
     }
     const article=box(root,'story')
     story(article,a)
+    if(a.published)btn(article,'分享文章',()=>shareArticle(a.slug,live))
     if(owner&&!a.published){
      const bottom=box(article,'bar tools')
      btn(bottom,'返回草稿箱',()=>go('drafts'))
@@ -259,7 +291,7 @@ return async function show(){
   const card=box(root,'panel bar')
   make(card,'span','🧑‍🎨','face')
   const bio=box(card,'');make(bio,'b','小看001 · 作者');make(bio,'small',owner?'我的文章':allowed?'已订阅 · AI 日常手记':'订阅后阅读完整文章')
-  if(owner)btn(card,'＋ 制作文章',()=>go('edit'),'go end')
+  if(owner)btn(card,live?'＋ 制作文章 · AI':'＋ 制作文章',()=>go('edit'),'go end')
   else btn(card,allowed?'取消订阅':'订阅作者',async e=>{
    e.target.disabled=true
    try{await post('subscribe',{follow:!allowed});location.reload()}catch(err){alert(err.message);e.target.disabled=false}
@@ -286,6 +318,7 @@ return async function show(){
     const actions=box(info,'bar')
     if(allowed)btn(actions,draft?'预览草稿':'开始阅读　→',()=>go('read/'+a.slug),draft?'':'go')
     else btn(actions,'订阅后阅读',()=>card.querySelector('button').click(),'go')
+    if(!draft&&allowed)btn(actions,'分享文章',()=>shareArticle(a.slug,live))
     if(draft)publishButton(actions,a.slug,live)
     if(owner)btn(actions,draft?'继续制作':'编辑文章',()=>go('edit/'+a.slug))
    }

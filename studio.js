@@ -48,6 +48,21 @@ dialog.studio.composer{width:min(1190px,96vw);height:min(850px,94dvh);max-height
  .composer>.actions button,.composer>.line button{padding:7px;font-size:12px}
  .composer>.actions{justify-content:center}
 }
+.voiceRead{text-decoration:none}
+dialog.studio.voiceEditor{width:min(980px,96vw);padding:20px}
+.voiceTabs{display:flex;gap:6px;overflow:auto;margin:12px 0}
+.voiceTabs button{white-space:nowrap}
+.voiceGrid{display:grid;grid-template-columns:1fr 46%;gap:20px;height:min(55vh,580px);margin-bottom:16px}
+.voiceFields{overflow:auto;padding-right:10px}
+.voiceGrid iframe{border:none;width:100%;height:100%;border-radius:12px}
+.voiceEditor .row{justify-content:flex-end}
+@media(max-width:650px){.voiceGrid{display:flex;flex-direction:column;height:auto}.voiceFields{max-height:36vh}.voiceGrid iframe{height:35vh}}
+.galleryTools,.galleryShare{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.galleryTools input{margin-left:auto;width:min(100%,290px);cursor:text}
+.galleryShare{justify-content:flex-end;margin:8px 0 20px}
+.galleryShare button{font-size:13px;padding:6px 14px;color:var(--teal)}
+.galleryEntry .work,.galleryEntry .postItem{margin-bottom:0}
+@media(max-width:650px){.galleryTools input{width:100%}}
 .studio output{display:block;margin-top:8px;color:#935416}
 .postItem{padding:20px;margin:14px 0;background:var(--surface,white);border:1px solid var(--line);border-radius:16px}
 .postItem a{flex:1;min-width:160px;overflow-wrap:anywhere;font-size:18px;color:#17695e;text-decoration:none;font-weight:bold}
@@ -71,6 +86,7 @@ function choose(parent,label,values,initial){
  if(values.includes(initial))s.value=initial;
  return s
 }
+window.shareWork=share;
 function share(path){
  const d=modal("分享链接"),i=add(d,"input","");
  i.readOnly=true;i.value=new URL(path,location.origin).href;
@@ -118,12 +134,37 @@ if(me.id){
 }
 const box=document.querySelector(".authorBox");
 if(me.author){
- const make=add(box,"button","＋ 制作图文");
+ const make=add(box,"button","＋ 制作图文 · AI");
  make.onclick=()=>compose();
 }
 const collection=document.createElement("div");box.after(collection);
+const controls=block(collection,"galleryTools"), original=document.querySelector("#gallery .work");
+let draftMode=!!me.author && sessionStorage.getItem("galleryDrafts")==="1";sessionStorage.removeItem("galleryDrafts");
+const entries=[];
+const pubTab=add(controls,"button","已发布 · "+(Number(!!original)+me.posts.filter(p=>p.published).length));
+const draftTab=me.author?add(controls,"button","草稿箱 · "+(Number(!!me.voiceDraft)+me.posts.filter(p=>!p.published).length)):null;
+const search=add(controls,"input","");search.type="search";search.placeholder="搜索图鉴标题或配色";
+search.setAttribute("aria-label",search.placeholder);
+const empty=add(collection,"p","");
+function filterGallery(){
+ pubTab.classList.toggle("active",!draftMode);
+ draftTab?.classList.toggle("active",draftMode);
+ const q=search.value.trim().toLowerCase();
+ for(const item of entries)item.node.hidden=item.draft!==draftMode||!item.text.toLowerCase().includes(q);
+ empty.hidden=entries.some(item=>!item.node.hidden);
+ empty.textContent=q?"未找到匹配的图鉴":draftMode?"还没有草稿，点击「制作图文」开始。":me.author?"暂无已发布图鉴":"订阅后查看图鉴。";
+}
+pubTab.onclick=()=>{draftMode=false;filterGallery()};
+if(draftTab)draftTab.onclick=()=>{draftMode=true;filterGallery()};
+search.oninput=filterGallery;
+function shareBelow(node,path){
+ const bar=block(node,"galleryShare");
+ add(bar,"button","分享图鉴").onclick=()=>share(path);
+}
 for(const p of me.posts){
- const wrap=block(collection,"postItem"),path="/works/p/"+p.slug;
+ const node=block(collection,"galleryEntry");
+ entries.push({node,draft:!p.published,text:p.title+" "+p.style});
+ const wrap=block(node,"postItem"),path="/works/p/"+p.slug;
  add(wrap,"div",p.style).className="mini "+p.style;
  const a=add(wrap,"a",p.title);a.href=path;
  add(a,"small",(p.published?"已发布":"草稿")+" · 小看001 · "+p.updated);
@@ -131,12 +172,95 @@ for(const p of me.posts){
   const r=await fetch("/api/draft/"+p.slug);if(!r.ok)return alert("请重新登录");
   compose(null,await r.json())
  };
- if(p.published)add(wrap,"button","分享").onclick=()=>share(path);
+ if(p.published)shareBelow(node,path);
 }
-if(document.querySelector(".work"))add(collection,"button","分享《跟 AI 聊天》").onclick=()=>share("/works/voice-ai/");
-window.compose=function(url,p={}){
+if(original){
+ const node=block(collection,"galleryEntry");node.append(original);
+ entries.push({node,draft:false,text:original.textContent+" 语音输入"});
+ if(me.author){
+  const info=original.querySelector("div"),read=info.querySelector("b");
+  const card=block(node,"work");
+  card.append(...original.childNodes);
+  original.className="voiceRead";original.append(read);
+  const row=block(info,"galleryTools");row.append(original);
+  add(row,"button","编辑图鉴").onclick=editVoice;
+  if(me.voiceDraft){
+   const draft=block(collection,"postItem");
+   entries.push({node:draft,draft:true,text:me.voiceDraft});
+   add(draft,"strong",me.voiceDraft);
+   add(draft,"small","首发图鉴 · 未发布的修改");
+   add(draft,"button","继续编辑").onclick=editVoice;
+  }
+ }
+ shareBelow(node,original.href);
+}
+filterGallery();
+async function editVoice(){
+ const d=modal("编辑图鉴");
+ d.classList.add("voiceEditor");
+ const status=add(d,"output","正在加载八张卡片…");
+ try{
+  const res=await fetch("/api/voice-edit",{cache:"no-store"});
+  if(!res.ok)throw Error("无法加载，请检查作者登录状态。");
+  const {content,preview,draft}=await res.json();
+  if(!d.open)return;
+  status.textContent=draft?"已载入上次保存的草稿。":"保存草稿不会改变已发布版本。";
+  const tabs=block(d,"voiceTabs"),grid=block(d,"voiceGrid");
+  const fields=block(grid,"voiceFields"),frame=add(grid,"iframe","");
+  frame.title="卡片实时预览";
+  let page=0,dirty=false;
+  function view(){
+   const doc=frame.contentDocument;
+   const cards=doc.querySelectorAll("article");
+   if(!cards.length)return;
+   cards.forEach((card,i)=>card.hidden=i!==page);
+   cards[page].querySelectorAll("[data-field]").forEach(el=>{
+    const value=content.pages[page][el.dataset.field];
+    if(el.textContent!==value)el.textContent=value;
+   });
+  }
+  frame.onload=view;frame.srcdoc=preview;
+  function field(label,value,max,update){
+   const wrap=add(fields,"label",label);
+   const input=add(wrap,value.length>30||max===200?"textarea":"input","");
+   input.value=value;input.maxLength=max;
+   if(input.tagName==="TEXTAREA")input.rows=3;
+   input.oninput=()=>{update(input.value);dirty=true;view();status.textContent="有未保存的修改"};
+  }
+  function select(i){
+   page=i;fields.replaceChildren();
+   [...tabs.children].forEach((b,j)=>b.classList.toggle("active",j===i));
+   content.pages[i].forEach((value,j)=>{
+    field(j===0?"目录名称":j===1?(i?"卡片标题":"图鉴标题"):"文案 "+(j-1),value,j===0?40:j===1?80:600,v=>content.pages[i][j]=v);
+    if(i===0&&j===1)field("图鉴简介",content.summary,200,v=>content.summary=v);
+   });
+   fields.scrollTop=0;frame.contentWindow.scrollTo(0,0);view();
+  }
+  content.pages.forEach((_,i)=>add(tabs,"button",i?"第 "+(i+1)+" 页":"封面").onclick=()=>select(i));
+  select(0);
+  function close(){if(!dirty||confirm("放弃未保存的修改？"))d.close()}
+  d.oncancel=e=>{e.preventDefault();close()};
+  d.querySelector("button").onclick=close;
+  const actions=block(d,"row");
+  for(const slot of ["draft","live"]){
+   const button=add(actions,"button",slot==="live"?"更新已发布图鉴":"保存草稿");
+   if(slot==="live")button.className="primary";
+   button.onclick=async()=>{
+    if(slot==="live"&&!confirm("更新原图鉴？分享链接和评论将保留。"))return;
+    try{
+     d.inert=true;
+     await post("voice-edit",{...content,slot});
+     dirty=false;
+     if(slot==="draft")sessionStorage.setItem("galleryDrafts","1");
+     location.reload();
+    }catch(e){d.inert=false;status.textContent=e.message}
+   }
+  }
+ }catch(e){status.textContent=e.message}
+}
+window.compose=function(url,p={},onColumn=null){
  if(!me.author)return;
- const d=modal("图文工作台");
+ const d=modal(onColumn?"AI 制作专栏":"图文工作台");
  const selected=new Set(p.links?JSON.parse(p.links):url?[url]:[]);
  d.classList.add("composer");
  const workspace=block(d,"workspace"),picker=block(workspace,"picker"),editor=block(workspace,"editor");
@@ -176,10 +300,10 @@ window.compose=function(url,p={}){
  query.oninput=()=>{pageIndex=0;refresh()};
  filter.onclick=()=>{pickedOnly=!pickedOnly;filter.textContent=pickedOnly?"全部资讯":"只看已选";query.value="";query.oninput()};
  if(selected.size)filter.click();else refresh();
- add(editor,"strong","撰写图文");
- const notes=add(editor,"textarea","");notes.placeholder="编辑备注（可选，最多 600 字）";notes.maxLength=600;
- const tools=block(editor,"row"),gen=add(tools,"button","读原文生成图文"),outline=add(tools,"button","素材提纲");
- gen.className="primary";add(tools,"small","每篇按正文生成 1–3 页，另加封面。长文会抽取代表段落。");
+ add(editor,"strong",onColumn?"从资讯生成专栏初稿":"撰写图文");
+ const notes=add(editor,"textarea","");notes.value=p.notes||"";notes.placeholder="编辑备注（可选，最多 600 字）";notes.maxLength=600;
+ const tools=block(editor,"row"),gen=add(tools,"button",onColumn?"读原文生成文章":"读原文生成图文"),outline=add(tools,"button","素材提纲");
+ gen.className="primary";add(tools,"small",onColumn?"选取 1–5 篇资讯，生成后核对事实与出处。":"每篇按正文生成 1–3 页，另加封面。长文会抽取代表段落。");
  const status=add(editor,"output","");
  const heading=block(editor,"row");
  const title=add(heading,"input","");title.maxLength=100;title.placeholder="图文标题";title.value=p.title||"";
@@ -190,6 +314,10 @@ window.compose=function(url,p={}){
  const preview=()=>{cover.className="mini "+style.value;cover.textContent="小看001　/　"+(title.value||"封面标题预览")};
  title.oninput=style.onchange=preview;preview();
  const body=add(editor,"textarea","");body.rows=6;body.maxLength=12000;body.value=p.body||"";body.placeholder="点击「读原文生成图文」，也可用 ## 小标题 分页撰写";
+ if(onColumn){
+  style.hidden=cover.hidden=outline.hidden=true;title.placeholder="文章标题";
+  body.placeholder="选好资讯后，点击「读原文生成文章」。";body.rows=12;
+ }
  function showPreview(){
   if(!title.value.trim()||!body.value.trim())return alert("请先填写标题和正文");
   const view=modal("图文预览");view.style.width="min(1090px,96vw)";
@@ -201,11 +329,12 @@ window.compose=function(url,p={}){
   const rows=data.rows.filter(r=>selected.has(r.url));
   if(e.currentTarget===outline){body.value=rows.map(r=>r.source+"｜"+r.title).join("\n\n");return}
   gen.disabled=outline.disabled=body.disabled=true;picker.inert=true;
-  const links=[...selected];status.textContent="正在读取 "+links.length+" 篇原文，本机模型将逐篇分配页数…";
+  const links=[...selected];status.textContent="正在读取 "+links.length+(onColumn?" 篇原文，本机模型正在写稿…":" 篇原文，本机模型将逐篇分配页数…");
   try{
-   const result=await post("generate",{links,notes:notes.value});
+   const result=await post("generate",{links,notes:notes.value,column:!!onColumn});
    if(!d.open)return;
    body.value=result.body;if(!title.value.trim())title.value=result.title;
+   if(onColumn){status.textContent="初稿已生成，请核对后带入编辑器。";return}
    preview();status.textContent="已读 "+links.length+" 篇 · 含封面共 "+(1+(body.value.match(/^## /gm)||[]).length)+" 页。## 为页标题，｜后为来源序号，请对照原文校对。";
    showPreview()
   }
@@ -213,6 +342,13 @@ window.compose=function(url,p={}){
   finally{gen.disabled=outline.disabled=body.disabled=false;picker.inert=false}
  };
  const actions=block(d,"row actions");
+ if(onColumn){
+  add(actions,"button","带入专栏编辑器").onclick=()=>{
+   if(gen.disabled||!title.value.trim()||!body.value.trim())return alert("请先生成或填写标题和正文");
+   if(onColumn(title.value.trim(),body.value.trim()))d.close()
+  };
+  return;
+ }
  add(actions,"button","预览与下载").onclick=showPreview;
  for(const publish of [false,true]){
   const b=add(actions,"button",publish?"发布到小看图鉴":p.published?"撤回到草稿":"保存草稿");if(publish)b.className="primary";
@@ -222,6 +358,7 @@ window.compose=function(url,p={}){
    b.disabled=true;
    try{
     const result=await post("compose",{slug:p.slug||"",published:publish,title:title.value,body:body.value,style:style.value,links:[...selected]});
+    if(!publish){location.hash="works";sessionStorage.setItem("galleryDrafts","1");location.reload();return}
     location.href="/works/p/"+result.slug
    }catch(e){alert(e.message);b.disabled=false}
   }
