@@ -38,3 +38,45 @@ class LibraryTest(unittest.TestCase):
             self.assertEqual(self.author.get(url+'/999').status_code,404)
         self.assertEqual(self.guest.get('/instance/小看001/素材库/01.md').status_code,404)
         self.assertFalse(any(self.reader.get('/api/news-sync?uid=2&revision=-1').json['status'].values()))
+
+    def test_edit_and_share(self):
+        endpoint = '/api/library/views/'
+        payload = {'title':'私有稿','body':'## 一\n正文'}
+        for action in ('preview','save','share','revoke','status','generate'):
+            self.assertEqual(self.reader.post(endpoint+action,json=payload).status_code,403)
+            self.assertEqual(self.guest.post(endpoint+action,json=payload).status_code,401)
+        self.assertEqual(self.author.post(endpoint+'save',json=payload).json['url'],'/library/views/01')
+        self.assertEqual(self.author.post('/api/library/materials/save',json=dict(payload,pair='01')).status_code,200)
+        self.assertEqual(self.author.post('/api/library/materials/save',json=dict(payload,pair='01')).status_code,409)
+        self.assertIn('<h2',self.author.post(endpoint+'preview',json=payload).json['html'])
+        self.assertIsNone(self.author.post(endpoint+'status',json={'id':'01'}).json.get('token'))
+        url = self.author.post(endpoint+'share',json={'id':'01'}).json['url']
+        self.assertEqual(self.guest.get(url).status_code,403)
+        self.assertEqual(self.reader.get(url).status_code,403)
+        self.reader.post('/api/subscribe',json={'follow':True})
+        article=self.reader.get(url).get_data(as_text=True)
+        self.assertIn('私有稿',article)
+        for term in ('编辑观点','制作观点','素材库','/api/library/'):
+            self.assertNotIn(term,article)
+        import library
+        path=app.DB.parent/'小看001'/'观点库'/'01.md'
+        edit=dict(payload,id='01',revision=library.revision(path.read_text('utf8')),body='修改后')
+        self.assertEqual(self.author.post(endpoint+'save',json=edit).status_code,200)
+        self.assertEqual(self.author.post(endpoint+'save',json=edit).status_code,409)
+        self.assertIn('修改后',path.read_text('utf8'))
+        self.assertTrue(self.author.post(endpoint+'status',json={'id':'01'}).json['outdated'])
+        self.assertNotIn('修改后',self.reader.get(url).get_data(as_text=True))
+        new=self.author.post(endpoint+'share',json={'id':'01'}).json['url']
+        self.assertEqual(self.reader.get(url).status_code,404)
+        self.assertIn('修改后',self.reader.get(new).get_data(as_text=True))
+        self.author.post(endpoint+'revoke',json={'id':'01'})
+        self.assertEqual(self.reader.get(new).status_code,404)
+        self.assertEqual(self.author.post(endpoint+'share',json={'id':'../01'}).status_code,404)
+
+    def test_draft_only(self):
+        from unittest.mock import patch
+        with patch('writer.infer',return_value='## AI 建议') as model:
+            result=self.author.post('/api/library/views/generate',json={'title':'例题'})
+            self.assertTrue(model.called)
+            self.assertEqual(result.json['body'],'## AI 建议')
+            self.assertFalse((app.DB.parent/'小看001'/'观点库'/'01.md').exists())

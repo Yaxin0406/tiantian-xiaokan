@@ -13,15 +13,131 @@ a{color:#146e61;text-decoration:none}a:hover{text-decoration:underline}nav a:fir
 aside{position:sticky;top:12px;align-self:start;max-height:92vh;overflow:auto;padding:16px;font-size:14px}aside a{display:block;margin:10px 0}aside .sub{padding-left:10px;font-size:13px;color:#56726d}
 article{padding:clamp(18px,4vw,54px);font-size:17px;line-height:1.95;overflow-wrap:anywhere}article h1{font:700 clamp(23px,3vw,32px)/1.45 SimSun,serif}article h2{margin-top:42px;font-size:23px;border-left:4px solid #dd9a52;padding-left:12px;line-height:1.5}article h3{color:#15685d;font-size:20px}.item{margin:4px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;border:1px solid #d9e8dd;padding:8px;min-width:80px}th{background:#e3f1eb}article a{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){.read,.grid{display:block}.card,aside{margin-bottom:14px}aside{position:static;max-height:190px}nav,.tools{gap:10px;font-size:13px}nav small{width:100%}}
+button,.btn{font:inherit;cursor:pointer;background:#fff;border:1px solid #cdded6;color:#146458;padding:8px 15px;border-radius:10px;display:inline-block}
+button:hover,.btn:hover{background:#eff9f4;text-decoration:none}button:disabled{opacity:.6}.primary,.primary:hover{background:#16695e;color:white;border-color:transparent}
+.by{background:#ffffffc9;border:1px solid #d8e7e1;border-radius:18px;padding:18px 22px;margin:20px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.by b,.by small{display:block}.by .primary{margin-left:auto}.face{font-size:25px;border-radius:50%;padding:5px 9px;background:#fff0d8}
+.card div{gap:8px;align-items:center}.card div a:last-child{margin-left:auto;font-size:14px}.card h2{overflow-wrap:anywhere}.card p{overflow-wrap:anywhere}
+dialog{width:min(510px,94vw);border:none;border-radius:18px;color:inherit;padding:26px}dialog::backdrop{background:#103d3959}
+dialog input,form input,textarea{width:100%;font:inherit}textarea{display:block;padding:14px;border:1px solid #cbded6;border-radius:12px;resize:vertical;line-height:1.8}
+form{padding:22px;background:white;border:1px solid #dae9df;border-radius:18px;margin-bottom:24px}
+form label{display:block;font-weight:bold;margin:10px 0}form .tools{gap:9px}
+#preview{padding:20px;max-height:60vh;overflow:auto}#msg,#notice{color:#98502a}#share h2{margin:0;overflow-wrap:anywhere}
+@media(max-width:560px){.by{gap:9px;padding:14px}.by .primary{width:100%}.card div a:last-child{width:100%;margin-top:8px}form{padding:14px}}
 </style>
-<header><nav><a href="/">← 天天小看</a>{% for k,label in kinds.items() %}<a href="/library/{{k}}" class="{{'on' if kind==k else ''}}">{{label}}</a>{% endfor %}<small>小看001 · 作者私享</small></nav></header>
-<main>{% if current %}
-<div class="tools"><a href="/library/{{kind}}">← 返回{{kinds[kind]}}</a><a href="/library/{{other}}/{{current.id}}">同题{{'观点' if other=='views' else '素材'}} →</a><a href="?download">下载 Markdown</a></div>
-<div class="read"><aside><b>阅读目录</b><a href="#start">回到开头</a>{% for level,title in toc %}<a class="{{'sub' if level>2 else ''}}" href="#s{{loop.index0}}">{{title}}</a>{% endfor %}</aside>
-<article id="start"><small>{{kinds[kind]}}　/　{{current.id}}　 ·　小看001</small><h1>{{current.title}}</h1>{{html|safe}}<a href="#start">↑ 回到开头</a></article></div>
+{% set base='/library/'+kind %}
+{% set alt='/library/'+other if not shared else '' %}
+{% set altname='观点' if kind=='materials' else '素材' %}
+{% macro actions(r,paired) %}
+<a class="btn" href="{{base}}/{{r.id}}?edit">编辑{{label}}</a>
+<button type="button" data-share="{{r.id}}" data-title="{{r.title}}">分享</button>
+<a href="{{alt}}{% if paired %}/{{r.id}}{% else %}?edit&pair={{r.id}}{% endif %}">{{'查看' if paired else '制作'}}同题{{altname}}</a>
+{% endmacro %}
+<header><nav><a href="/">← 天天小看</a>{% if not shared %}{% for k,name in kinds.items() %}<a href="/library/{{k}}" class="{{'on' if kind==k else ''}}">{{name}}</a>{% endfor %}{% endif %}<small>{{owner}} · {{'单篇分享' if shared else '作者私享'}}</small></nav></header>
+<main>
+{% if editing %}
+<div class="tools"><a href="{{base}}{% if current %}/{{current.id}}{% endif %}">← 返回{{kinds[kind]}}</a>作者 · {{owner}}</div>
+<form id="edit">
+<h2>{{'编辑' if current else '制作'}}{{label}}</h2>
+{% if seed %}<a href="{{alt}}/{{seed.id}}" target="_blank" rel="noopener">参考同题{{altname}} · {{seed.title}} ↗</a>{% endif %}
+<label for="title">标题</label><input id="title" required maxlength="160" value="{{current.title if current else seed.title if seed else ''}}">
+<label for="body">正文 · Markdown</label>
+<small>支持 ## 小标题、**加粗**、列表、独立链接和表格。AI 根据标题与正文前 1200 字生成建议，确认后才追加到正文。</small>
+<textarea rows="16" id="body" required maxlength="200000" placeholder="填写正文或写下思路，点击 AI 起草…">{{current.body if current else ''}}</textarea>
+<div class="tools"><button class="primary" id="save">保存{{label}}</button><button type="button" id="draft">AI 起草</button><button type="button" id="view">预览排版</button><small id="count"></small></div>
+<div role="status" id="msg"></div>
+<div id="proposal" hidden><h3>AI 建议 · 尚未保存</h3><textarea rows="9" id="suggestion"></textarea><div class="tools"><button type="button" id="append">追加到正文</button><button type="button" id="discard">舍弃建议</button></div></div>
+<article id="preview" hidden></article>
+</form>
+{% elif current %}
+{% if not shared %}<div class="tools"><a href="{{base}}">← 返回{{kinds[kind]}}</a>{{actions(current,paired)}}<a href="?download">下载 Markdown</a></div>{% endif %}
+<div class="read" style="margin-top:16px"><aside><b>阅读目录</b><a href="#start">回到开头</a>{% for level,title in toc %}<a class="{{'sub' if level>2 else ''}}" href="#s{{loop.index0}}">{{title}}</a>{% endfor %}</aside>
+<article id="start"><small>作者 · {{owner}}　 /　{{'只读分享' if shared else kinds[kind]}}</small><h1>{{current.title}}</h1>{{html|safe}}<a href="#start">↑ 回到开头</a></article></div>
 {% else %}
-<div class="banner"><small>小看001　 /　{{records|length}} 篇{{'头脑风暴' if kind=='materials' else '核心论点'}}</small><h1>{{kinds[kind]}}</h1><input type="search" aria-label="搜索标题或摘要" placeholder="搜索标题或摘要"></div>
-<div class="grid">{% for r in records %}<div class="card"><small>{{r.id}}　 ·　{{'头脑风暴' if kind=='materials' else '核心论点'}}　 /　Markdown</small><h2><a href="/library/{{kind}}/{{r.id}}">{{r.title}}</a></h2><p>{{r.brief}}</p><div><a href="/library/{{kind}}/{{r.id}}">开始阅读 →</a><a href="/library/{{other}}/{{r.id}}">查看同题{{'观点' if other=='views' else '素材'}}</a></div></div>{% endfor %}</div>
+<div class="banner"><h1>{{kinds[kind]}}</h1><input id="filter" type="search" aria-label="搜索标题或摘要" placeholder="搜索标题或摘要"></div>
+<div class="by"><span class="face">🧑‍🎨</span><div><b>{{owner}} · 作者</b><small>我的{{label}}　·　共 {{records|length}} 篇</small></div><a class="btn primary" href="{{base}}?edit">＋ 制作{{label}} · AI</a></div>
+<div class="grid">{% for r in records %}<div class="card"><small>{{r.id}}　 ·　作者 {{owner}}　 /　{{'头脑风暴' if kind=='materials' else '核心论点'}}</small><h2><a href="{{base}}/{{r.id}}">{{r.title}}</a></h2><p>{{r.brief}}</p>
+<div><a class="btn primary" href="{{base}}/{{r.id}}">开始阅读 →</a>{{actions(r,r.id in pairs)}}</div></div>{% endfor %}</div>
 <p id="empty" {% if records %}hidden{% endif %}>没有匹配的内容</p>
-<script>document.querySelector('input').oninput=e=>{let n=0;for(const c of document.querySelectorAll('.card')){const hit=c.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());c.style.display=hit?'':'none';if(hit)n++}document.getElementById('empty').hidden=n>0}</script>
-{% endif %}</main><script>window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()})</script></html>
+<script>document.getElementById('filter').oninput=e=>{let n=0;for(const c of document.querySelectorAll('.card')){const hit=c.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());c.style.display=hit?'':'none';if(hit)n++}document.getElementById('empty').hidden=n>0}</script>
+{% endif %}
+{% if not shared %}
+<dialog id="share"><h2 id="shareTitle"></h2>
+<p>仅分享这一篇的当前版本，不包含同题{{altname}}。链接仅供本机登录并订阅小看001的账号查看。编辑后需重新生成链接，旧链接会失效。</p>
+<input id="link" readonly hidden aria-label="分享链接">
+<div class="tools"><button id="create" class="primary">生成分享链接</button><button id="copy" hidden>复制链接</button><button id="revoke" hidden>撤销分享</button><button id="close">关闭</button></div>
+<small id="notice" role="status"></small></dialog>
+<style>[hidden]{display:none!important}</style>
+<script>
+const el=id=>document.getElementById(id);
+async function api(action,data){
+ const response=await fetch('/api/library/{{kind}}/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(result.message||'操作失败，请检查作者登录状态。');
+ return result;
+}
+{% if editing %}
+const content=()=>({title:el('title').value,body:el('body').value,id:{{(current.id if current else none)|tojson}},pair:{{(seed.id if seed else none)|tojson}},revision:{{(current.revision if current else none)|tojson}}});
+let dirty=false;
+function count(){el('count').textContent=el('body').value.length+' 字符'}
+count();
+el('edit').oninput=()=>{dirty=true;count();el('preview').hidden=true};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+async function run(action,id){
+ const button=el(id);button.disabled=true;
+ el('msg').textContent=action==='generate'?'本机 AI 正在起草，请稍候…':'';
+ try{
+  const data=await api(action,content());
+  el('msg').textContent='';
+  if(action==='save'){dirty=false;location.replace(data.url)}
+  if(action==='preview'){
+   el('preview').innerHTML=data.html;el('preview').hidden=false;el('preview').scrollIntoView();
+  }
+  if(action==='generate'){
+   el('suggestion').value=data.body;el('proposal').hidden=false;el('proposal').scrollIntoView();
+  }
+ }catch(e){el('msg').textContent=e.message}finally{button.disabled=false}
+}
+el('edit').onsubmit=e=>{e.preventDefault();run('save','save')};
+el('view').onclick=()=>run('preview','view');
+el('draft').onclick=()=>run('generate','draft');
+el('append').onclick=()=>{
+ const field=el('body');field.value=[field.value,el('suggestion').value].filter(Boolean).join('\n\n');
+ el('proposal').hidden=true;el('edit').oninput();field.focus();
+};
+el('discard').onclick=()=>el('proposal').hidden=true;
+{% else %}
+let selected;
+async function sharing(action){
+ const id=selected;
+ el('notice').textContent='';
+ for(const b of document.querySelectorAll('#share button:not(#close)'))b.disabled=true;
+ try{
+  const result=await api(action,{id});
+  if(selected!==id)return;
+  const url=result.url?new URL(result.url,location.origin).href:'';
+  el('link').value=url;
+  el('link').hidden=el('copy').hidden=el('revoke').hidden=!url;
+  el('create').hidden=!!url&&!result.outdated;
+  el('create').textContent=url?'更新分享链接':'生成分享链接';
+  el('notice').textContent=result.outdated?'当前链接仍是修改前的版本。':action==='revoke'?'分享已撤销。':'';
+ }catch(e){el('notice').textContent=e.message}
+ finally{for(const b of document.querySelectorAll('#share button'))b.disabled=false}
+}
+for(const b of document.querySelectorAll('[data-share]'))b.onclick=()=>{
+ selected=b.dataset.share;el('shareTitle').textContent=b.dataset.title;
+ el('link').value='';el('link').hidden=el('copy').hidden=el('revoke').hidden=true;
+ el('share').showModal();sharing('status');
+};
+el('close').onclick=()=>el('share').close();
+el('create').onclick=()=>sharing('share');
+el('revoke').onclick=()=>sharing('revoke');
+el('copy').onclick=async()=>{
+ el('link').select();
+ try{await navigator.clipboard.writeText(el('link').value);el('notice').textContent='已复制链接。'}
+ catch{el('notice').textContent='链接已选中，请手动复制。'}
+};
+{% endif %}
+</script>
+{% endif %}
+</main><script>window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()})</script></html>
