@@ -18,6 +18,7 @@ import studio
 import mp_api
 import voice_edit
 import topics
+import library
 
 DB = news.ROOT / "instance" / "news.sqlite3"
 app = Flask(__name__, static_folder=None)
@@ -111,6 +112,11 @@ def snapshot(uid):
                    coalesce(m.saved,0) saved, coalesce(m.seen,0) seen
             FROM articles a LEFT JOIN marks m ON a.url=m.url AND m.uid=?
             ORDER BY date DESC,a.rowid""", (uid,))]
+    if not author:
+        for row in rows:
+            row.pop("first_seen",None)
+        return dict(dynamic=True, rows=rows, time=meta["time"] if meta else "", revision=version,
+                    status={name:[] for name in news.SOURCES})
     if author:
         day=news.datetime.now(news.BJ).date()
         for row in rows:
@@ -140,12 +146,12 @@ def local_only():
 
 
 def valid_password(value,name):
-    return (isinstance(value,str) and 12 <= len(value) <= 128
+    return (isinstance(value,str) and 12 <= len(value) <= 24
             and name.casefold() not in value.casefold()
             and all(re.search(rule,value) for rule in (r"[a-z]",r"[A-Z]",r"[0-9]",r"[^\w\s]|_")))
 
 
-RULE = "密码需 12–128 位，含大小写英文字母、数字和符号，不能包含用户名。"
+RULE = "密码需 12–24 位，含大小写英文字母、数字和符号，不能包含用户名。"
 
 
 @app.post("/api/register")
@@ -155,8 +161,11 @@ def authenticate():
     if not isinstance(body, dict) or not all(isinstance(body.get(k),str) for k in ("name","password")):
         return {"message":"请输入用户名和密码"}, 400
     name, password = body["name"].strip(), body["password"]
-    if not re.fullmatch(r"[一-鿿a-zA-Z0-9_-]{2,24}", name) or not 8 <= len(password) <= 128 or not password.strip():
-        return {"message":"用户名需 2–24 位中文、字母、数字、下划线或短横线，密码需 8–128 位。"}, 400
+    if not re.fullmatch(r"[一-鿿a-zA-Z0-9_-]{2,24}", name) or not 8 <= len(password) <= 24 or not password.strip():
+        return {"message":"用户名需 2–24 位中文、字母、数字、下划线或短横线，密码需 8–24 位。"}, 400
+    role = body.get("role")
+    if role not in (None,"author","reader") or (request.path == "/api/register" and role=="author"):
+        return {"message":"仅支持注册读者账号。"},400
     with database() as db:
         if request.path == "/api/register":
             if not valid_password(password,name):
@@ -174,6 +183,9 @@ def authenticate():
             if not user or not check_password_hash(user["password_hash"], password):
                 return {"message":"用户名或密码错误"}, 401
             uid = user["id"]
+            is_author = bool(db.execute("SELECT 1 FROM authors WHERE uid=?", (uid,)).fetchone())
+            if role and (role == "author") != is_author:
+                return {"message":"请切换到作者入口登录。" if is_author else "该账号是读者，请切换到读者入口。"},403
             if user["reset"]:
                 new = body.get("newPassword")
                 if new is None:
@@ -288,6 +300,9 @@ def dashboard():
     account.update(studio.home(account,can_read()))
     account["featured"] = featured()
     if account["author"]:
+        if account["author"]=="小看001":
+            links = '<a href="/library/materials">素材库</a><a href="/library/views">观点库</a>'
+            template = template.replace('<!--libraries-->', links)
         account["themes"]=list(topics.THEMES)
         account["caps"]=topics.CAPS
     if can_read():
@@ -302,8 +317,9 @@ def dashboard():
                 account["voiceDraft"]=draft["pages"][0][1] if draft else ""
     if not can_read():
         template=re.sub(r'<a class="work".*?</a>',"",template,flags=re.S)
+    extra = '<script src="/topics.js"></script>' if account["author"] else ""
     payload = json.dumps(dict(snapshot(account["id"]), account=account), ensure_ascii=False).replace("<", r"\u003c")
-    return template.replace("</html>",'<script src="/cards.js"></script><script src="/studio.js"></script><script src="/topics.js"></script></html>').replace("__NEWS_DATA__", payload)
+    return template.replace("</html>",'<script src="/cards.js"></script><script src="/studio.js"></script>'+extra+'</html>').replace("__NEWS_DATA__", payload)
 
 
 SCHEDULE = ("07:30", "12:00", "18:00", "22:00")
@@ -485,6 +501,7 @@ studio.install(app,database)
 mp_api.install(app,database,can_read)
 voice_edit.install(app,database)
 topics.install(app,database)
+library.install(app, lambda: DB.parent)
 
 if __name__ == "__main__":
     init()

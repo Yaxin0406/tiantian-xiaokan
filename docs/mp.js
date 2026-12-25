@@ -244,7 +244,7 @@ return async function show(){
  if(dirty&&!confirm('离开将放弃未保存的更改，确定离开？')){location.hash=route;return}
  dirty=false;route=hash;const tick=++seq
  if(!hash.startsWith('#wechat'))return
- const [,page,id]=hash.split('/'),live=!!data.dynamic,owner=!live||data.account.author==='小看001',allowed=owner||data.account.subscribed
+ const [,page,id]=hash.split('/'),live=!!data.dynamic,owner=live&&data.account.author==='小看001',allowed=!live||owner||data.account.subscribed
  root.replaceChildren()
  try{
   if(!live&&!window.voiceSeed){
@@ -264,7 +264,7 @@ return async function show(){
   if(tick!==seq)return
   if(page==='read'&&allowed&&id){
    btn(root,'← 返回小看专栏',()=>go(''))
-    const a=live?await get('/'+encodeURIComponent(id)):localItems().find(x=>x.slug===id)
+    const a=live?await get('/'+encodeURIComponent(id)):window.publicColumns().find(x=>x.slug===id)
     if(tick!==seq)return
     if(owner&&!a.published){
      const head=box(root,'bar tools')
@@ -283,16 +283,16 @@ return async function show(){
    return
   }
   if(owner&&page==='edit'){
-   const a=id?(live?await get('/'+encodeURIComponent(id)):localItems().find(x=>x.slug===id)):null
+   const a=id?(live?await get('/'+encodeURIComponent(id)):window.publicColumns().find(x=>x.slug===id)):null
    if(tick===seq)compose(root,a,live)
    return
   }
   const line=box(root,'bar');make(line,'h2','小看专栏');make(line,'small','天天小看原创长文','end')
   const card=box(root,'panel bar')
   make(card,'span','🧑‍🎨','face')
-  const bio=box(card,'');make(bio,'b','小看001 · 作者');make(bio,'small',owner?'我的文章':allowed?'已订阅 · AI 日常手记':'订阅后阅读完整文章')
+  const bio=box(card,'');make(bio,'b','小看001 · 作者');make(bio,'small',owner?'我的文章':!live?'AI 日常手记':allowed?'已订阅 · AI 日常手记':'订阅后阅读完整文章')
   if(owner)btn(card,live?'＋ 制作文章 · AI':'＋ 制作文章',()=>go('edit'),'go end')
-  else btn(card,allowed?'取消订阅':'订阅作者',async e=>{
+  else if(live)btn(card,allowed?'取消订阅':'订阅作者',async e=>{
    e.target.disabled=true
    try{await post('subscribe',{follow:!allowed});location.reload()}catch(err){alert(err.message);e.target.disabled=false}
   },'go end')
@@ -322,7 +322,7 @@ return async function show(){
     if(draft)publishButton(actions,a.slug,live)
     if(owner)btn(actions,draft?'继续制作':'编辑文章',()=>go('edit/'+a.slug))
    }
-   if(!list.children.length)make(list,'p',q.value?'未找到相关文章':'还没有草稿，点击「制作文章」开始写作。','panel')
+   if(!list.children.length)make(list,'p',q.value?'未找到相关文章':!draft?'暂无已发布文章':'还没有草稿，点击「制作文章」开始写作。','panel')
   }
   q.oninput=draw;draw()
  }catch(e){if(tick===seq){make(root,'p',e.message);btn(root,'返回列表',()=>{route='';go('');show()})}}

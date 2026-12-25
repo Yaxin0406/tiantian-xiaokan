@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>天天小看 · AI 选题台</title>
+<title>天天小看 · 每天看点 AI</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#1c3535;--teal:#18695e;--line:#e1e6e2;--muted:#607471;--mint:#e5f2eb}
@@ -85,6 +85,15 @@ header>div{gap:6px}header nav{justify-content:space-between}#health{font-size:12
 #filters select{min-width:0;padding-inline:5px}#filters #day{width:130px;min-width:0}
 header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3dbcc;border-radius:8px;padding:2px 4px}#stats span+span:before{margin-inline:5px}}
 @media(max-width:370px){#filters #day{width:100%}#ranges button{padding:5px}header nav{gap:0}}
+.identity{position:relative;z-index:5;margin-left:auto}
+.identity summary{cursor:pointer;display:flex;gap:9px;align-items:center;font-weight:600;font-size:14px}
+.face{display:inline-grid;place-items:center;background:#ffedcf;border:2px solid white;border-radius:50%;width:38px;height:38px;box-shadow:0 0 0 1px #d8e6de;font-size:22px}
+.identity summary span:last-child{max-width:15ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity div{position:absolute;right:0;top:50px;background:white;box-shadow:0 8px 28px #15372c20;border:1px solid #dae4dc;border-radius:16px;padding:18px;min-width:200px;display:grid;gap:12px;overflow-wrap:anywhere}
+.authorBox{display:flex;align-items:center;gap:16px;padding:24px;background:white;border:1px solid #dae4dc;border-radius:18px;margin-top:16px}
+.authorBox button{margin-left:auto;color:white;background:#17695e;white-space:nowrap}
+.authorBox small,.identity small{display:block}
+@media(max-width:790px){.identity summary span:last-child{max-width:8ch}.authorBox{padding:12px;gap:10px}.identity .face{width:30px;height:30px;font-size:17px}}
 @media(max-width:1000px){header nav{gap:7px}header>div{gap:10px}}@media(max-width:790px){header nav{gap:0}header nav button{padding-inline:2px;white-space:nowrap}}@media(max-width:360px){header nav button{font-size:13px;padding-inline:0}}
 #reportBtn{font-size:13px;padding:4px 8px;color:var(--teal);border-radius:16px;white-space:nowrap}
 #reportBox{width:min(500px,94vw);max-height:88dvh}
@@ -113,12 +122,57 @@ header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3d
 #details .fault{color:#a4591b}
 #sourceMessage{color:var(--teal);margin:8px 0}
 @media(max-width:680px){#featured{padding:10px;gap:6px}#pickArt{width:38px}#pickLink{gap:9px}#pickAction{display:none}#nextPick{padding:5px}}
+#list article small button.scoreBadge{background:#fff0ce!important;color:#86500e!important;padding:3px 9px!important;font-weight:700;border-radius:8px}
+.scoreGuide{font-size:14px;color:var(--ink);margin:10px 0;line-height:1.7}
+.scoreGuide summary{color:#11695d;cursor:pointer;font-weight:600}
+.line.scoreLine{display:grid;gap:5px;overflow-wrap:anywhere}
+.scoreLine{border-bottom:1px solid var(--line);padding:12px 0}
+/* 晨读首页 */
+header>div{gap:14px}header nav a{font-size:15px;font-weight:600;color:var(--teal);text-decoration:none;padding:8px 5px;white-space:nowrap}
+header nav a:first-of-type{border-left:1px solid #bccec6;padding-left:15px}
+header nav{overflow-x:auto;scrollbar-width:thin}header nav>*{flex:none}
+#reportBtn{white-space:nowrap}body:not(.creator) #reportBtn{margin-left:0}body:not(.creator) header nav{margin-right:auto}
+body:not(.creator) :is(#health,#version,#stats,.actions,#history,#info){display:none!important}
+body.creator .identity{margin-left:0}
+body.creator #stamp{display:block;max-width:330px;line-height:1.8;font-size:12px}
+#mast{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin:26px 0}
+#mast:has(#recommendations[hidden]){grid-template-columns:1fr}
+#mast section{margin:0;min-height:210px;padding:25px 32px;box-shadow:0 7px 18px #1d473607}
+#mast section>svg{width:120%;left:-20%}#mast section>div{z-index:1}body.creator #mast section>div{background:linear-gradient(100deg,#fff1d9d9,transparent);border-radius:8px}
+#mast h1{font-size:clamp(30px,3vw,42px);letter-spacing:3px;margin:10px 0;color:#163e39}
+#stamp{font-size:14px;color:#795632;font-variant-numeric:tabular-nums}
+#edition{display:inline-block;padding:3px 10px;background:#fff9;color:#22685d;letter-spacing:2px;font-size:12px;border:1px solid #e9d9b6;border-radius:4px}
+#featured{height:100%;margin:0;display:block;position:relative;color:#fffdf3;background:radial-gradient(circle at 96% -40%,#388477,transparent 62%),#124d49;overflow:hidden;border:none;padding:24px;border-radius:20px}
+#pickLink{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:158px;justify-content:space-between;text-decoration:none}
+#pickArt{position:absolute;right:18px;top:12px;width:46px;transform:rotate(9deg)}
+#featured small{color:#f7d493;font-size:12px;display:block;padding-right:45px;min-height:35px}
+#featured strong{font:700 20px/1.65 "Microsoft YaHei",sans-serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#featured #pickAction{display:inline;color:#fff;font-size:14px;margin:0}
+#pickAction:after{display:none}#nextPick{position:absolute;bottom:18px;right:20px;background:#ffffff12;color:white;border:1px solid #ffffff50;border-radius:22px;padding:5px 14px}
+#pickLink:hover strong{text-decoration:underline;text-underline-offset:4px}#nextPick:hover{background:#ffffff31}
+#newsTop h2{display:flex;align-items:center}#newsTop h2:before{content:"";background:#eb9d52;width:5px;height:21px;margin-right:10px;border-radius:4px}
+#tools{background:var(--surface,#fff);border:1px solid #214e4015;border-radius:16px;padding:12px 16px;gap:10px}
+#list{border-radius:18px;box-shadow:0 8px 32px #17433208}
+#list article{border-left:4px solid transparent;transition:background .2s;border-radius:0}
+#list article:hover{border-left-color:#4a8a7b;background:#8ed4b51c}
+#list article i{border-radius:14px}
+#list article a{line-height:1.6}
+@media(max-width:1230px){body.creator header>div{flex-wrap:wrap;height:auto;padding:8px 0;gap:8px}body.creator header nav{order:3;width:100%;height:42px;justify-content:space-between}}
+@media(max-width:850px){#mast{grid-template-columns:1fr;margin:16px 0;gap:12px}#mast section{min-height:155px;padding:20px}#featured{padding:16px 20px}#pickLink{min-height:125px;gap:8px}#featured strong{font-size:17px}#featured small{min-height:25px}#pickArt{top:0;width:36px}#nextPick{bottom:11px}header nav a{font-size:14px}header nav{gap:12px}#tools{padding:10px}#mast section>svg{width:167%;left:-67%}}
+@media(max-width:520px){body.creator #stamp{max-width:220px}#stamp{font-size:12px}#mast h1{font-size:27px}#mast section{padding:14px 17px}body.creator header nav:has(#topicsTab){display:grid;grid-template-columns:repeat(4,1fr);gap:0;height:auto;overflow:visible}body.creator header nav>*{font-size:13px;text-align:center;padding:6px 0;border-left:0}#health{margin-left:auto}body.creator .brand{flex:1}body.creator .identity summary span:last-child{max-width:5ch}#list article{padding:14px 10px}#tools select{min-width:0}}
+
+#quick{display:flex;align-items:center;gap:9px;overflow-x:auto;margin:0 0 25px;padding-bottom:4px;scrollbar-width:thin}
+#quick>*{white-space:nowrap;flex:none}#quick button{font-size:13px;border-radius:24px;padding:6px 14px;color:#236357;background:var(--surface,#fff);border:1px solid #b7d3c4}
+#quick button:hover,#quick button.active{background:#14695e;color:white}
+#quick strong{font-size:13px;margin-right:5px;color:#406a61}
+#featured strong{line-break:strict;text-wrap:pretty}
+@media(min-width:1231px){.creator header nav button,.creator header nav a{font-size:14px}.creator #health{padding-inline:0}}
 </style>
 <header><div><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff0d6"/><circle cx="20" cy="15" r="8" fill="#f19b54"/><path fill="#19685e" d="M2 19q11-1 18 7 7-8 18-7l-3 11q-9 0-15 6-6-6-15-6Z"/><path d="M8 24q7 1 12 6 5-5 12-6" stroke="#fff7e5" stroke-width="2" fill="none"/></svg>天天小看</div>
-<nav><button id="all" class="active">看资讯</button><button id="saved">选题夹</button><button id="works">小看图鉴</button><button id="mpTab">小看专栏</button></nav>
-<button id="health"></button><button id="version" title="查看版本记录">V2.0</button><button id="reportBtn" title="问题反馈">反馈</button></div></header>
+<nav><button id="all" class="active">看资讯</button><button hidden id="topicsTab">智能选题</button><button id="saved">选题夹</button><button id="works">小看图鉴</button><button id="mpTab">小看专栏</button><!--libraries--></nav>
+<button hidden id="health"></button><button hidden id="version" title="查看版本记录">V2.1</button><button id="reportBtn" title="问题反馈">反馈</button></div></header>
 <main>
-<section><div><small id="stamp"></small><h1>每天看点 AI</h1><div id="stats"></div></div>
+<div id="mast"><section><div><span id="edition">天天小看　/　今日刊</span><h1>每天看点 AI</h1><small id="stamp"></small><div id="stats"></div></div>
 <svg viewBox="0 0 1120 180" preserveAspectRatio="none" aria-hidden="true">
 <defs>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a7cdd0"/><stop offset=".58" stop-color="#ffdbb9"/><stop offset="1" stop-color="#ffe7bb"/></linearGradient>
@@ -139,7 +193,11 @@ header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3d
 <path d="M650 180Q790 170 917 137T1120 118V180Z"/></g>
 <path d="M965 127q-67 19-14 27t-31 26" fill="none" stroke="#e4d6a8" stroke-width="4"/>
 <path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
-<rect width="1120" height="180" fill="url(#mist)"/></svg></section>
+<rect width="1120" height="180" fill="url(#mist)"/></svg></section><div id="recommendations" hidden><div id="featured">
+<a id="pickLink"><div id="pickArt" aria-hidden="true"></div><div><small id="pickMeta"></small><strong id="pickTitle"></strong></div><span id="pickAction"></span></a>
+<button id="nextPick" title="切换推荐">换一篇</button></div></div>
+</div>
+<div id="topicMount" hidden><p>正在加载智能选题。如果持续显示此提示，请关闭重复运行的「天天小看」服务，再启动一次。</p></div>
 <div id="mpMount" hidden></div>
 <div id="gallery" hidden>
 <div class="line"><h2>小看图鉴 <small>01 篇</small></h2><small>天天小看原创图文</small></div>
@@ -149,10 +207,8 @@ header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3d
 <p>打字跟不上思路、说错了要改口、工位太安静怎么办？从三种办公室场景入手，试试能直接复制的对话模板。</p>
 <b>开始阅读　→</b></div></a></div>
 <div id="feed">
-<div id="recommendations" hidden><div id="featured">
-<a id="pickLink"><div id="pickArt" aria-hidden="true"></div><div><small id="pickMeta"></small><strong id="pickTitle"></strong></div><span id="pickAction"></span></a>
-<button id="nextPick" title="切换推荐">换一篇</button></div></div>
-<div id="newsTop" class="line"><h2><span id="heading">最新资讯</span><span id="count"></span></h2><div class="actions"><button hidden id="migrate">导入旧收藏</button><button id="export"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>导出列表</button><button hidden id="collect">↻ 立即采集</button></div></div>
+<div id="quick" hidden></div>
+<div id="newsTop" class="line"><h2><span id="heading">最新资讯</span><span id="count"></span></h2><div class="actions"><button hidden id="migrate">导入旧收藏</button><button hidden id="export"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>导出列表</button><button hidden id="collect">↻ 立即采集</button></div></div>
 <input hidden type="file" accept=".txt" id="file"><div id="notice" role="status"></div>
 <div id="tools" class="line"><nav id="areas"><button class="active">全部</button><button>国内</button><button>海外</button></nav>
 <select id="source" aria-label="来源"><option value="">所有来源</option></select>
@@ -178,7 +234,7 @@ header nav button{padding-inline:10px}#stats{width:fit-content;background:#fff3d
 <div id="reportStatus" role="status"></div>
 <details id="reportRecords" hidden><summary id="reportSummary"></summary><div id="reportList"></div></details>
 </dialog>
-<dialog id="history"><div class="line"><h2>版本记录</h2><button id="dismiss">关闭</button></div>
+<dialog id="history"><div class="line"><h2>版本记录</h2><button id="dismiss">关闭</button></div><p><strong>V2.1　作者资料</strong><br>支持按主题查看头脑风暴、核心观点与 Markdown 原稿。</p>
 <p><strong>V2.0　智能选题</strong><br>本机作者可查看每日十选、评分和相似内容，生成三个写作角度并带入专栏或图鉴。</p>
 <p><strong>V1.9　首页推荐与资讯来源</strong><br>优先推荐最新更新的已发布专栏和图鉴。新增雷峰网、MIT News、Ars Technica，支持查看故障原因和本机作者单源重试。</p>
 <p><strong>V1.8　小看专栏与问题反馈</strong><br>图鉴看卡片，专栏读长文。新增分类反馈，资讯源临时故障时自动重试一次。</p>
@@ -204,8 +260,23 @@ function add(parent,tag,text){
  parent.append(el);
  return el;
 }
+const creator=!!data.account?.author;
+document.body.classList.toggle("creator",creator);
+$("version").hidden=!creator;
+if(!creator){
+ $("history").remove();
+ $("info").remove();
+ $("footer").textContent="点击标题查看原文 · 时间均为北京时间";
+}
 function updateHeader(){
  const previous=$("source").value;
+ if(!creator){
+  $("source").length=1;
+  for(const name of new Set(data.rows.map(r=>r.source)))$("source").add(new Option(name,name));
+  if([...$("source").options].some(o=>o.value===previous))$("source").value=previous;
+  $("stamp").textContent=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
+  return;
+ }
  $("details").replaceChildren();
  $("source").length=1;
  $("health").style.removeProperty("--dot");
@@ -215,7 +286,7 @@ $("health").textContent=ok+" / "+sources.length+" 来源正常  ›";
 if(ok<sources.length)$("health").style.setProperty("--dot","#e89a27");
 $("health").onclick=()=>$("info").showModal();
 $("close").onclick=()=>$("info").close();
-$("stamp").textContent="上次全量采集 "+data.time+" · 北京时间";
+$("stamp").textContent="上次全量采集 "+data.time+" · 北京时间"+(data.dynamic?"　服务运行时自动采集 07:30 / 12:00 / 18:00 / 22:00":"");
 const added=data.rows.filter(r=>(r.first_seen||data.time).startsWith(dayBJ())).length;
 $("stats").innerHTML='<span>累计 <b>'+data.rows.length+'</b></span><span title="今天首次采集到的条数，按北京时间计算">今日新增 <b>'+added+'</b></span><span>未读 <b id="unread"></b></span>';
 
@@ -242,7 +313,8 @@ function loadSaved(){
 }
 
 async function post(path,body){
- const res=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const res=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-Account":String(data.account.id)},body:JSON.stringify(body)});
+ if(res.status===401){location.reload();throw Error("请重新登录")}
  if(res.status===413)throw Error("文件太大，请分批导入。");
  if(!res.headers.get("content-type")?.includes("application/json"))throw Error("操作失败，请检查本地服务并刷新。");
  const result=await res.json();
@@ -262,12 +334,67 @@ async function runTask(path,body){
  }catch(err){$("notice").textContent=err.message}
  finally{btn.disabled=$("migrate").disabled=false;btn.textContent="↻ 立即采集"}
 }
+const topicCaps=data.account?.caps||{"时效性":30,"趣味性":25,"实用性":25,"传播潜力":20};
+const topicTotal=r=>Object.values(r.points||{}).reduce((sum,v)=>sum+v[0],0);
+const topicTier=n=>n>=60?"优先看":n>=45?"值得跟进":n>=30?"备选":"线索少";
+function scoreGuide(parent){
+ const guide=add(parent,"details","");
+ guide.className="scoreGuide";
+ add(guide,"summary","选题分怎么算？　满分 100 · 点击分数查看依据");
+ add(guide,"p","60 分起优先看，45–59 分值得跟进，30–44 分备选，低于 30 分表示线索少。");
+ add(guide,"p","时效性 30 分，今天发布得满分，每 5 天减半，日期异常得 0 分。趣味性 25 分看问题、反差和场景，实用性 25 分看方法、任务和受众，传播潜力 20 分看公共影响、规模和事件进展。");
+ add(guide,"p","各项相加，同一项内同类线索只计一次，达到上限停止加分。仅按标题和日期初筛，不代表正文质量、阅读量或读者星级。");
+ return guide;
+}
 if(data.dynamic){
- $("collect").hidden=false;
+ const {id,name,author,subscribed}=data.account;
+ if(author){
+  $("order").add(new Option("选题分从高到低","scoreDesc"));
+  $("order").add(new Option("选题分从低到高","scoreAsc"));
+  $("newsTop").after(scoreGuide($("newsTop")));
+  $("topicsTab").hidden=false;
+  $("topicsTab").onclick=()=>navigate("#topics");
+ }
+ window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+ const panel=document.createElement("details");
+ panel.className="identity";
+ $("version").after(panel);
+ const summary=add(panel,"summary","");
+ add(summary,"span",author?"🧑‍🎨":id?"🙂":"👤").className="face";
+ add(summary,"span",id?name:"游客 · 登录");
+ const menu=add(panel,"div","");
+ add(menu,"strong",name);
+ add(menu,"small",author?"作者 · "+author:id?"读者 · ID "+id:"浏览模式");
+ const exit=add(menu,"button",id?"退出登录":"登录 / 注册");
+ document.addEventListener("click",e=>{if(!panel.contains(e.target))panel.open=false});
+ if(!id)summary.onclick=e=>{e.preventDefault();location.href="/"};
+ exit.onclick=async()=>{
+  if(!id){location.href="/";return}
+  try{await post("logout",{});location.replace("/")}
+  catch(err){$("notice").textContent=err.message}
+ };
+ $("health").hidden=$("export").hidden=!author;
+ $("collect").hidden=!author;
+ $("gallery").querySelector(".line").innerHTML="<h2>小看图鉴</h2><small>天天小看原创图文</small>";
+ const card=document.createElement("div");card.className="authorBox";
+ $("gallery").querySelector(".line").after(card);
+ add(card,"span","🧑‍🎨").className="face";
+ const bio=add(card,"div","");
+ add(bio,"strong","小看001 · 作者");
+ add(bio,"small",author?"我的作品":subscribed?"已订阅 · AI 日常手记":"AI 日常手记 · 免费订阅后查看作品");
+ if(!author){
+  const follow=add(card,"button",subscribed?"取消订阅":"订阅作者");
+  follow.onclick=async()=>{
+   try{follow.disabled=true;await post("subscribe",{follow:!subscribed});location.reload()}
+   catch(err){follow.disabled=false;alert(err.message)}
+  };
+ }
+
  $("footer").textContent="按北京时间筛选发布日期 · 清除日期可查看全部 · 数据保存在本机";
  $("collect").onclick=()=>runTask("collect",{});
  $("migrate").onclick=()=>{
-  $("notice").textContent="在原浏览器打开旧版 news.html，进入选题夹，清空筛选后导出列表，再选择该 TXT 文件。";
+  if(!confirm("导入的标题和链接会进入本机共享资讯库，收藏标记仅自己可见。继续导入？"))return;
+  $("notice").textContent="请选择旧版选题夹导出的 TXT 文件。";
   $("file").click();
  };
  $("file").onchange=async e=>{
@@ -277,7 +404,8 @@ if(data.dynamic){
 
 }
 let page=1, days=0, read=new Set();
-try{read=new Set(JSON.parse(localStorage.getItem("tt.read.v1")||"[]"))}catch{}
+if(data.dynamic)read=new Set(data.rows.filter(r=>r.seen).map(r=>r.url));
+else try{read=new Set(JSON.parse(localStorage.getItem("tt.read.v1")||"[]"))}catch{}
 function dayBJ(offset=0){
  return new Date(Date.now()+28800000+86400000*offset).toISOString().slice(0,10);
 }
@@ -308,7 +436,7 @@ function paginate(total){
  add(bar,"small","共 "+total+" 页");
 }
 $("version").onclick=()=>$("history").showModal();
-$("dismiss").onclick=()=>$("history").close();
+if(creator)$("dismiss").onclick=()=>$("history").close();
 (()=>{
  const box=$("reportBox"),body=$("reportBody"),send=$("reportSend"),status=$("reportStatus");
  const local=data.dynamic && data.account.id,author=local && data.account.author;
@@ -381,25 +509,56 @@ if(data.online){
  }).catch(()=>{$("notice").textContent="暂时无法读取云端更新，正在显示随站点发布的快照。"});
 }
 updateHeader();loadSaved();
+const visitor=data.dynamic&&!data.account.id;
+function askLogin(){
+ if(confirm("请先登录，登录后可收藏资讯、订阅作者和阅读作品。现在登录吗？"))location.href="/";
+}
+function guard(){
+ if(visitor&&(["#saved","#works"].includes(location.hash)||location.hash.startsWith("#wechat"))){
+  history.replaceState(null,"","#news");askLogin();
+ }
+}
+function quickTopics(){
+ const bar=$("quick");
+ bar.replaceChildren();
+ const headlines=data.rows.slice(0,100).map(item=>item.title.toLowerCase());
+ const tags=["机器人","大模型","智能体","芯片","DeepSeek","OpenAI","自动驾驶","算力","生成式","Claude","Gemini","医疗","教育","开源","英伟达","苹果","视频"];
+ const matches=tags.map(t=>[t,headlines.filter(s=>s.includes(t.toLowerCase())).length])
+  .filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,7);
+ bar.hidden=only||!matches.length;
+ if(bar.hidden)return;
+ add(bar,"strong","近期话题");
+ for(const [term] of matches){
+  const b=add(bar,"button",term);
+  const selected=$("query").value===term;
+  b.classList.toggle("active",selected);
+  b.setAttribute("aria-pressed",String(selected));
+  b.onclick=()=>{$("query").value=selected?"":term;restart()};
+ }
+}
 function render(){
- $("migrate").hidden=!only||!data.dynamic;
- $("saved").textContent="选题夹 ("+Object.keys(saved).length+")";
- $("heading").textContent=only?"我的选题":"最新资讯";
+ quickTopics();
+ $("migrate").hidden=!only||!data.account?.author;
+ $("saved").textContent="收藏夹"+" ("+Object.keys(saved).length+")";
+ $("heading").textContent=only?"我的收藏":"最新资讯";
  $("saved").classList.toggle("active",only);
+ const picking=!!data.account?.author&&location.hash==="#topics";
+ $("topicMount").hidden=!picking;
+ if(window.showTopics)window.showTopics(picking);
  const gallery=location.hash==="#works";
  const readingArticle=location.hash.startsWith("#wechat");
  $("mpMount").hidden=!readingArticle;
- document.querySelector("main>section").hidden=readingArticle&&location.hash.startsWith("#wechat/")&&location.hash!=="#wechat/drafts";
+ $("mast").hidden=picking||gallery||readingArticle||only;
  $("mpTab").classList.toggle("active",readingArticle);
  if(window.showMP)showMP();
  else if(readingArticle)$("mpMount").textContent="请刷新页面以加载小看专栏。";
  $("gallery").hidden=!gallery;
- $("footer").hidden=gallery||readingArticle;
- $("feed").hidden=gallery||readingArticle;
+ $("footer").hidden=picking||gallery||readingArticle;
+ $("feed").hidden=picking||gallery||readingArticle;
  $("recommendations").hidden=only||!$("pickTitle").textContent;
  $("works").classList.toggle("active",gallery);
- $("all").classList.toggle("active",!only&&!gallery&&!readingArticle);
- $("unread").textContent=data.rows.filter(r=>!read.has(r.url)).length;
+ $("all").classList.toggle("active",!only&&!gallery&&!readingArticle&&!picking);
+ if(creator)$("unread").textContent=data.rows.filter(r=>!read.has(r.url)).length;
  const from=days===-1?dayBJ(-1):dayBJ(1-days);
  const until=dayBJ(days===-1?-1:0);
  const q=$("query").value.trim().toLowerCase();
@@ -408,12 +567,14 @@ function render(){
  (!$("reading").value||read.has(r.url)===($("reading").value==="yes"))&&
  (!$("day").value||r.date.startsWith($("day").value))&&(area==="全部"||r.area===area)&&(!$("source").value||r.source===$("source").value)
  &&(r.title+" "+r.source).toLowerCase().includes(q));
- visible.sort((a,b)=>($("order").selectedIndex?1:-1)*a.date.localeCompare(b.date));
+ const sortMode=$("order").value;
+ const byScore=sortMode==="scoreDesc"?-1:sortMode==="scoreAsc"?1:0;
+ visible.sort((a,b)=>(byScore&&byScore*(topicTotal(a)-topicTotal(b)))||($("order").selectedIndex===1?1:-1)*a.date.localeCompare(b.date));
  $("count").textContent=visible.length+" 条";
  $("export").disabled=!visible.length;
  const list=$("list");
  list.replaceChildren();
- if(!visible.length)add(list,"div",only&&!Object.keys(saved).length?"点资讯右侧的收藏图标，加入选题夹":"暂无资讯，请调整筛选条件或查看来源状态").id="empty";
+ if(!visible.length)add(list,"div",only&&!Object.keys(saved).length?"点击资讯右侧的收藏图标，加入收藏夹":"暂无资讯，请调整筛选条件").id="empty";
  if(!visible.length){
   const reset=add($("empty"),"button","清除筛选");reset.id="reset";reset.onclick=()=>switchTab(only);
  }
@@ -430,18 +591,49 @@ function render(){
   add(meta,"strong",r.source);
   add(meta,"em",r.area);
   add(meta,"span",r.date||"时间未知");
-  if(!only&&data.status[r.source]?.[0]==="缓存")add(meta,"em","缓存");
+  if(creator&&!only&&data.status[r.source]?.[0]==="缓存")add(meta,"em","缓存");
   const seen=read.has(r.url);
   row.classList.toggle("read",seen);
   const toggle=add(meta,"button",seen?"已读":"未读");toggle.className="readToggle";
   toggle.title=seen?"标为未读":"标为已读";
-  function mark(value){
+  async function mark(value){
+   if(data.dynamic&&!visitor){
+    try{await post("read",{url:r.url,seen:value})}
+    catch(err){$("notice").textContent=err.message;return}
+   }
    if(value)read.add(r.url);else read.delete(r.url);
-   try{localStorage.setItem("tt.read.v1",JSON.stringify([...read]))}
+   if(!data.dynamic)try{localStorage.setItem("tt.read.v1",JSON.stringify([...read]))}
    catch{$("notice").textContent="浏览器未能保存阅读记录。"}
    render();
   }
   toggle.onclick=()=>mark(!seen);
+  if(data.dynamic){
+   const talk=add(meta,"button","☆ 评分 · 评论");
+   talk.onclick=()=>location.href="/story?url="+encodeURIComponent(r.url);
+   if(data.account.author&&r.points){
+    const total=topicTotal(r);
+    const badge=add(meta,"button","选题 "+total+" 分 · "+topicTier(total)+" ⓘ");
+    badge.title=Object.keys(topicCaps).map(k=>k+" "+r.points[k][0]+"/"+topicCaps[k]).join("　")+"　点击查看加分依据";
+    badge.className="scoreBadge";
+    badge.onclick=()=>{
+     const dlg=add(document.body,"dialog","");
+     const head=add(dlg,"div","");head.className="line";
+     add(head,"h2","选题评分 · "+total+" / 100");
+     add(head,"button","关闭 ×").onclick=()=>dlg.close();
+     add(dlg,"p",r.title);
+     Object.keys(topicCaps).forEach(name=>{
+      const [points,reason]=r.points[name];
+      const line=add(dlg,"div","");line.className="line scoreLine";
+      add(line,"strong",name+"　"+points+" / "+topicCaps[name]);
+      add(line,"small",reason);
+     });
+     scoreGuide(dlg);
+     add(dlg,"button","查看今日智能选题 →").onclick=()=>{dlg.close();navigate("#topics")};
+     dlg.onclose=()=>dlg.remove();dlg.showModal();
+    };
+   }
+   if(data.account.author)add(meta,"button","＋ 写稿").onclick=()=>window.compose(r.url);
+  }
   const link=add(content,"a",r.title);
   if(/^https?:\/\//i.test(r.url))link.href=r.url;
   link.onclick=()=>{if(!seen)setTimeout(()=>mark(true),0)};
@@ -449,11 +641,12 @@ function render(){
   const btn=add(row,"button","");
   const marked=!!saved[r.url];
   btn.classList.toggle("active",marked);
-  btn.title=marked?"从选题夹移除":"加入选题夹";
+  btn.title=marked?"从收藏夹移除":"加入收藏夹";
   btn.setAttribute("aria-label",btn.title);
   btn.innerHTML='<svg viewBox="0 0 18 20"><path d="M3 2h12v16l-6-4-6 4Z" fill="'+(marked?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   add(btn,"span",marked?"已收藏":"收藏");
   btn.onclick=async()=>{
+   if(visitor)return askLogin();
    if(data.dynamic){
     btn.disabled=true;
     try{
@@ -489,7 +682,8 @@ $("all").onclick=()=>navigate("#news");
 $("saved").onclick=()=>navigate("#saved");
 $("mpTab").onclick=()=>navigate("#wechat");
 $("works").onclick=()=>navigate("#works");
-window.onhashchange=()=>{switchTab(location.hash==="#saved");window.scrollTo(0,0)};
+window.onhashchange=()=>{guard();switchTab(location.hash==="#saved");window.scrollTo(0,0)};
+guard();
 only=location.hash==="#saved";
 $("source").onchange=$("order").onchange=$("query").oninput=restart;
 $("export").onclick=()=>{
@@ -500,4 +694,34 @@ $("export").onclick=()=>{
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 render();
+if(data.dynamic){
+ let syncing=false, today=dayBJ();
+ async function syncNews(){
+  if(syncing||document.hidden||$("collect").disabled)return;
+  syncing=true;
+  try{
+   const since=data.time,revision=data.revision;
+   const res=await fetch("/api/news-sync?"+new URLSearchParams({since,revision,day:today,uid:data.account.id}),{cache:"no-store",signal:AbortSignal.timeout(12000)});
+   if(res.status===401){location.reload();return}
+   if(!res.ok)throw Error();
+   if(res.status!==204){
+    const update=await res.json();
+    if(data.revision!==revision)return;
+    Object.assign(data,update);
+    read=new Set(data.rows.filter(r=>r.seen).map(r=>r.url));
+    loadSaved();
+   }
+   if(res.status!==204||today!==dayBJ()||$("stamp").dataset.offline){
+    today=dayBJ();delete $("stamp").dataset.offline;updateHeader();render();
+   }
+  }catch{
+   if(!$("stamp").dataset.offline){
+    $("stamp").dataset.offline="1";
+    if(creator)$("stamp").textContent="本机服务连接中断 · 上次采集 "+data.time+" · 将自动重试";
+   }
+  }finally{syncing=false}
+ }
+ setInterval(syncNews,20000);
+ document.addEventListener("visibilitychange",syncNews);
+}
 </script><script src="voice-seed.js"></script><script src="v19.js"></script></html>

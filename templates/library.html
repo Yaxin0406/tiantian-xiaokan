@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>{{current.title if current else kinds[kind]}} · 天天小看</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1a3936;background:#eff6f2;font:15px/1.7 "Microsoft YaHei",sans-serif}header{background:#fff;border-bottom:1px solid #d6e6df}
+nav,main{width:min(1120px,93%);margin:auto}nav,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:18px;padding:16px 0}
+a{color:#146e61;text-decoration:none}a:hover{text-decoration:underline}nav a:first-child{font:bold 20px serif;margin-right:auto}nav a.on{border-bottom:2px solid;font-weight:bold}small{color:#54736d}
+.banner{padding:30px;background:radial-gradient(circle at 85% 72%,#fff8d2 0 48px,transparent 49px),linear-gradient(115deg,#fff4dc 45%,#a9d3c7);border-radius:21px;margin:24px 0}
+.banner h1{margin:0 0 12px;letter-spacing:4px}input{padding:11px 16px;font:inherit;border:1px solid #dacfb7;border-radius:10px;width:min(320px,100%)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:40px}
+.card,article,aside{background:white;border:1px solid #dce7df;border-radius:18px;padding:24px;min-width:0}
+.card{border-top:4px solid #47867a;display:flex;flex-direction:column}.card:nth-child(2n){border-top-color:#e0ab66}.card p{color:#536d68;margin:4px 0 18px}.card h2{font-size:21px;margin:10px 0}.card div{margin-top:auto;display:flex;gap:16px;flex-wrap:wrap}
+.tools a:first-child{margin-right:auto}.read{display:grid;grid-template-columns:235px minmax(0,1fr);gap:16px;margin-bottom:60px}
+aside{position:sticky;top:12px;align-self:start;max-height:92vh;overflow:auto;padding:16px;font-size:14px}aside a{display:block;margin:10px 0}aside .sub{padding-left:10px;font-size:13px;color:#56726d}
+article{padding:clamp(18px,4vw,54px);font-size:17px;line-height:1.95;overflow-wrap:anywhere}article h1{font:700 clamp(23px,3vw,32px)/1.45 SimSun,serif}article h2{margin-top:42px;font-size:23px;border-left:4px solid #dd9a52;padding-left:12px;line-height:1.5}article h3{color:#15685d;font-size:20px}.item{margin:4px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;border:1px solid #d9e8dd;padding:8px;min-width:80px}th{background:#e3f1eb}article a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.read,.grid{display:block}.card,aside{margin-bottom:14px}aside{position:static;max-height:190px}nav,.tools{gap:10px;font-size:13px}nav small{width:100%}}
+</style>
+<header><nav><a href="/">← 天天小看</a>{% for k,label in kinds.items() %}<a href="/library/{{k}}" class="{{'on' if kind==k else ''}}">{{label}}</a>{% endfor %}<small>小看001 · 作者私享</small></nav></header>
+<main>{% if current %}
+<div class="tools"><a href="/library/{{kind}}">← 返回{{kinds[kind]}}</a><a href="/library/{{other}}/{{current.id}}">同题{{'观点' if other=='views' else '素材'}} →</a><a href="?download">下载 Markdown</a></div>
+<div class="read"><aside><b>阅读目录</b><a href="#start">回到开头</a>{% for level,title in toc %}<a class="{{'sub' if level>2 else ''}}" href="#s{{loop.index0}}">{{title}}</a>{% endfor %}</aside>
+<article id="start"><small>{{kinds[kind]}}　/　{{current.id}}　 ·　小看001</small><h1>{{current.title}}</h1>{{html|safe}}<a href="#start">↑ 回到开头</a></article></div>
+{% else %}
+<div class="banner"><small>小看001　 /　{{records|length}} 篇{{'头脑风暴' if kind=='materials' else '核心论点'}}</small><h1>{{kinds[kind]}}</h1><input type="search" aria-label="搜索标题或摘要" placeholder="搜索标题或摘要"></div>
+<div class="grid">{% for r in records %}<div class="card"><small>{{r.id}}　 ·　{{'头脑风暴' if kind=='materials' else '核心论点'}}　 /　Markdown</small><h2><a href="/library/{{kind}}/{{r.id}}">{{r.title}}</a></h2><p>{{r.brief}}</p><div><a href="/library/{{kind}}/{{r.id}}">开始阅读 →</a><a href="/library/{{other}}/{{r.id}}">查看同题{{'观点' if other=='views' else '素材'}}</a></div></div>{% endfor %}</div>
+<p id="empty" {% if records %}hidden{% endif %}>没有匹配的内容</p>
+<script>document.querySelector('input').oninput=e=>{let n=0;for(const c of document.querySelectorAll('.card')){const hit=c.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());c.style.display=hit?'':'none';if(hit)n++}document.getElementById('empty').hidden=n>0}</script>
+{% endif %}</main><script>window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()})</script></html>

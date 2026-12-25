@@ -14,6 +14,15 @@ nav [aria-pressed=true]{border-bottom:3px solid #176b60;color:#176b60}input{marg
 input:focus{outline:2px solid #69aa99}#submit{background:#15695e;color:white;border:0;margin-top:6px}
 small{display:block;color:#637770;margin:14px 0;text-align:center}#wx{font-size:14px;color:#437969;background:#f7fbf8}
 #msg{color:#a34723;font-size:14px;margin-top:9px}button:disabled{opacity:.6}
+[hidden]{display:none!important}
+body{background:radial-gradient(ellipse at top left,#fff4db,transparent 58%),linear-gradient(130deg,#f7faf5,#c7e6dd)}
+nav{margin:0;gap:4px;border:0;padding:4px;border-radius:13px;background:#f0f6f3}
+nav button{background:none;font-size:14px;padding:9px 0;white-space:nowrap}
+nav [aria-pressed=true]{border:0;background:#fff;box-shadow:0 2px 8px #1c463615;border-radius:10px}
+#access{font-size:13px;color:#396b62;text-align:center;margin:12px 0 18px}
+form[data-role="author"] nav [aria-pressed=true]{color:#925221;background:#fff2db}
+form[data-role="author"] #submit{background:#20524d}
+@media(max-width:420px){form{padding:20px 15px}body{padding:12px}}
 </style>
 <main><header><svg viewBox="0 0 1120 180" preserveAspectRatio="none" aria-hidden="true">
 <defs>
@@ -37,11 +46,12 @@ small{display:block;color:#637770;margin:14px 0;text-align:center}#wx{font-size:
 <path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
 <rect width="1120" height="180" fill="url(#mist)"/></svg><h1>天天小看</h1>每天看点 AI</header>
 <form id="auth">
-<nav><button type="button" aria-pressed="true">登录</button><button type="button" aria-pressed="false">注册</button></nav>
+<nav><button type="button" aria-pressed="true">读者登录</button><button type="button" aria-pressed="false">作者登录</button><button type="button" aria-pressed="false">注册读者</button></nav>
+<p id="access">读者空间　·　浏览资讯、收藏与订阅专栏</p>
 <label>用户名<input name="username" required minlength="2" maxlength="24" autocomplete="username" placeholder="2–24 位中文、字母、数字、_ 或 -"></label>
-<label>密码<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="至少 8 位"></label>
-<label id="change" hidden>新密码<input type="password" name="newPassword" maxlength="128" autocomplete="new-password"></label>
-<small hidden id="rules">密码 12–128 位，包含大小写英文字母、数字和符号，不能包含用户名。</small>
+<label>密码<input name="password" type="password" required minlength="8" maxlength="24" autocomplete="current-password" placeholder="8–24 位"></label>
+<label id="change" hidden>新密码<input type="password" name="newPassword" minlength="12" maxlength="24" autocomplete="new-password"></label>
+<small hidden id="rules">密码 12–24 位，包含大小写英文字母、数字和符号，不能包含用户名。</small>
 <button id="submit">登录</button>
 <a href="/guest" style="display:block;text-align:center;color:#16695e;margin-top:14px">游客浏览资讯 →</a>
 <small>账号仅在本机使用 · 收藏和阅读记录按账号保存</small>
@@ -54,17 +64,21 @@ let mode="login";
 const change=document.querySelector("#change"), rules=document.querySelector("#rules");
 const tabs=document.querySelectorAll("nav button");
 tabs.forEach((tab,i)=>tab.onclick=()=>{
- mode=i?"register":"login";
- change.hidden=true;rules.hidden=!i;
+ const register=i===2;
+ mode=register?"register":"login";
+ form.dataset.role=i===1?"author":"reader";
+ document.querySelector("#access").textContent=["读者空间　·　浏览资讯、收藏与订阅专栏","作者工作台　·　仅限已开通创作权限的账号","新账号为读者，可收藏资讯并订阅作者"][i];
+ change.hidden=true;rules.hidden=!register;
  form.elements.newPassword.required=false;
  form.elements.newPassword.value="";
- form.elements.password.minLength=i?12:8;
- form.elements.password.placeholder=i?"请按下方规则设置密码":"请输入密码";
+ form.elements.password.minLength=register?12:8;
+ form.elements.password.placeholder=register?"12–24 位，请按下方规则设置":"8–24 位";
  tabs.forEach(t=>t.setAttribute("aria-pressed",String(t===tab)));
- form.elements.password.autocomplete=i?"new-password":"current-password";
- btn.textContent=i?"注册并进入天天小看":"登录";
+ form.elements.password.autocomplete=register?"new-password":"current-password";
+ btn.textContent=["进入阅读","进入作者工作台","注册并进入天天小看"][i];
  msg.textContent="";
 });
+tabs[0].click();
 document.querySelector("#wx").onclick=async()=>{
  try{msg.textContent=(await (await fetch("/api/wechat/login")).json()).message}
  catch{msg.textContent="请检查本机服务是否运行。"}
@@ -73,7 +87,7 @@ form.onsubmit=async e=>{
  e.preventDefault();btn.disabled=true;
  try{
   const res=await fetch("/api/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({name:form.elements.username.value,password:form.elements.password.value,
+   body:JSON.stringify({role:form.dataset.role,name:form.elements.username.value,password:form.elements.password.value,
     newPassword:change.hidden?undefined:form.elements.newPassword.value})});
   if(res.status===428){
    change.hidden=rules.hidden=false;

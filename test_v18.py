@@ -36,7 +36,7 @@ class FeedbackTests(unittest.TestCase):
     def test_versions(self):
         for page in (self.c.get("/").get_data(as_text=True),
                      (news.ROOT/"docs/index.html").read_text(encoding="utf8")):
-            self.assertIn('>V2.0</button>',page)
+            self.assertIn('>V2.1</button>',page)
             self.assertIn('id="reportBtn"', page)
             for n in range(3,10):
                 self.assertIn("<strong>V1."+str(n),page)
