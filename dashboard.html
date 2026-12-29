@@ -132,7 +132,7 @@ header>div{gap:14px}header nav a{font-size:15px;font-weight:600;color:var(--teal
 header nav a:first-of-type{border-left:1px solid #bccec6;padding-left:15px}
 header nav{overflow-x:auto;scrollbar-width:thin}header nav>*{flex:none}
 #reportBtn{white-space:nowrap}body:not(.creator) #reportBtn{margin-left:0}body:not(.creator) header nav{margin-right:auto}
-body:not(.creator) :is(#health,#version,#stats,.actions,#history,#info){display:none!important}
+body:not(.creator) :is(#health,#stats,.actions,#info){display:none!important}
 body.creator .identity{margin-left:0}
 body.creator #stamp{display:block;max-width:330px;line-height:1.8;font-size:12px}
 #mast{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin:26px 0}
@@ -167,10 +167,12 @@ body.creator #stamp{display:block;max-width:330px;line-height:1.8;font-size:12px
 #quick strong{font-size:13px;margin-right:5px;color:#406a61}
 #featured strong{line-break:strict;text-wrap:pretty}
 @media(min-width:1231px){.creator header nav button,.creator header nav a{font-size:14px}.creator #health{padding-inline:0}}
+#version{white-space:nowrap}
+@media(max-width:740px){header>div{flex-wrap:wrap;height:auto;gap:6px}#version{font-size:11px;padding:4px 6px}#newsTop .actions{flex-wrap:wrap}}
 </style>
 <header><div><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff0d6"/><circle cx="20" cy="15" r="8" fill="#f19b54"/><path fill="#19685e" d="M2 19q11-1 18 7 7-8 18-7l-3 11q-9 0-15 6-6-6-15-6Z"/><path d="M8 24q7 1 12 6 5-5 12-6" stroke="#fff7e5" stroke-width="2" fill="none"/></svg>天天小看</div>
 <nav><button id="all" class="active">看资讯</button><button hidden id="topicsTab">智能选题</button><button id="saved">选题夹</button><button id="works">小看图鉴</button><button id="mpTab">小看专栏</button><!--libraries--></nav>
-<button hidden id="health"></button><button hidden id="version" title="查看版本记录">V2.1</button><button id="reportBtn" title="问题反馈">反馈</button></div></header>
+<button hidden id="health"></button><button hidden id="version" title="查看版本记录">V2.2</button><button id="reportBtn" title="问题反馈">反馈</button></div></header>
 <main>
 <div id="mast"><section><div><span id="edition">天天小看　/　今日刊</span><h1>每天看点 AI</h1><small id="stamp"></small><div id="stats"></div></div>
 <svg viewBox="0 0 1120 180" preserveAspectRatio="none" aria-hidden="true">
@@ -234,7 +236,7 @@ body.creator #stamp{display:block;max-width:330px;line-height:1.8;font-size:12px
 <div id="reportStatus" role="status"></div>
 <details id="reportRecords" hidden><summary id="reportSummary"></summary><div id="reportList"></div></details>
 </dialog>
-<dialog id="history"><div class="line"><h2>版本记录</h2><button id="dismiss">关闭</button></div><p><strong>V2.1　作者资料</strong><br>支持按主题查看头脑风暴、核心观点与 Markdown 原稿。</p>
+<dialog id="history"><div class="line"><h2>版本记录</h2><button id="dismiss">关闭</button></div><p><strong>V2.2　正文深度评估</strong><br>本机智能选题支持按需读取正文、查看六项评分与原文片段、对照作品及草稿。</p><p><strong>V2.1　作者资料</strong><br>支持按主题查看头脑风暴、核心观点与 Markdown 原稿。</p>
 <p><strong>V2.0　智能选题</strong><br>本机作者可查看每日十选、评分和相似内容，生成三个写作角度并带入专栏或图鉴。</p>
 <p><strong>V1.9　首页推荐与资讯来源</strong><br>优先推荐最新更新的已发布专栏和图鉴。新增雷峰网、MIT News、Ars Technica，支持查看故障原因和本机作者单源重试。</p>
 <p><strong>V1.8　小看专栏与问题反馈</strong><br>图鉴看卡片，专栏读长文。新增分类反馈，资讯源临时故障时自动重试一次。</p>
@@ -262,9 +264,14 @@ function add(parent,tag,text){
 }
 const creator=!!data.account?.author;
 document.body.classList.toggle("creator",creator);
-$("version").hidden=!creator;
+$("version").hidden=false;
+const edition=creator?"本机作者版":data.dynamic?"本机读者版":data.online?"公开阅读版":"离线阅读版";
+$("version").textContent="V2.2 · "+edition;
+$("version").title=edition+" · 查看版本记录";
+const versionNote=add($("history"),"p",creator?"在智能选题中选一条资讯，点击「读取原文并评估」。":"当前为"+edition+"，正文深度评估仅在本机登录作者账号后提供。");
+$("history").querySelector(".line").after(versionNote);
 if(!creator){
- $("history").remove();
+
  $("info").remove();
  $("footer").textContent="点击标题查看原文 · 时间均为北京时间";
 }
@@ -353,6 +360,9 @@ if(data.dynamic){
   $("order").add(new Option("选题分从低到高","scoreAsc"));
   $("newsTop").after(scoreGuide($("newsTop")));
   $("topicsTab").hidden=false;
+  const deepLink=add($("newsTop").querySelector(".actions"),"button","正文深度评估");
+  deepLink.onclick=()=>navigate("#topics");
+  $("newsTop").querySelector(".actions").prepend(deepLink);
   $("topicsTab").onclick=()=>navigate("#topics");
  }
  window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
@@ -436,7 +446,7 @@ function paginate(total){
  add(bar,"small","共 "+total+" 页");
 }
 $("version").onclick=()=>$("history").showModal();
-if(creator)$("dismiss").onclick=()=>$("history").close();
+$("dismiss").onclick=()=>$("history").close();
 (()=>{
  const box=$("reportBox"),body=$("reportBody"),send=$("reportSend"),status=$("reportStatus");
  const local=data.dynamic && data.account.id,author=local && data.account.author;

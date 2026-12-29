@@ -317,7 +317,7 @@ def dashboard():
                 account["voiceDraft"]=draft["pages"][0][1] if draft else ""
     if not can_read():
         template=re.sub(r'<a class="work".*?</a>',"",template,flags=re.S)
-    extra = '<script src="/topics.js"></script>' if account["author"] else ""
+    extra = '<script src="/topics.js?v=2.2"></script>' if account["author"] else ""
     payload = json.dumps(dict(snapshot(account["id"]), account=account), ensure_ascii=False).replace("<", r"\u003c")
     return template.replace("</html>",'<script src="/cards.js"></script><script src="/studio.js"></script>'+extra+'</html>').replace("__NEWS_DATA__", payload)
 
@@ -503,15 +503,34 @@ voice_edit.install(app,database)
 topics.install(app,database)
 library.install(app, lambda: DB.parent)
 
+def existing_dashboard():
+    from http.client import HTTPConnection, HTTPException
+    conn = HTTPConnection("127.0.0.1", 5050, timeout=3)
+    try:
+        conn.request("GET", "/")
+        response = conn.getresponse()
+        return response.status == 200 and "<title>天天小看" in response.read(8192).decode("utf-8", "replace")
+    except (OSError, HTTPException):
+        return False
+    finally:
+        conn.close()
+
+
 if __name__ == "__main__":
-    init()
     import socket
-    with socket.socket() as check:
-        if check.connect_ex(("127.0.0.1",5050))==0:
-            print("5050 端口已在使用。若要加载新版，请先关闭原来的天天小看服务，再重新启动。")
-            raise SystemExit(1)
-    server = make_server("127.0.0.1", 5050, app, threaded=True)
     url = "http://127.0.0.1:5050/"
+    with socket.socket() as check:
+        if check.connect_ex(("127.0.0.1", 5050)) == 0:
+            if not existing_dashboard():
+                print("5050 端口已占用，未能确认是天天小看。请检查本机服务。")
+                raise SystemExit(1)
+            print("天天小看已在运行，正在打开首页", url)
+            if not webbrowser.open(url):
+                print("请在浏览器打开", url)
+                raise SystemExit(1)
+            raise SystemExit(0)
+    init()
+    server = make_server("127.0.0.1", 5050, app, threaded=True)
     print("天天小看", url, "保持窗口运行，按 Ctrl+C 退出。")
     threading.Thread(target=auto_collect, daemon=True, name="rss-auto").start()
     webbrowser.open(url)

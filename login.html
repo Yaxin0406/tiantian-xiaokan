@@ -44,7 +44,7 @@ form[data-role="author"] #submit{background:#20524d}
 <path d="M650 180Q790 170 917 137T1120 118V180Z"/></g>
 <path d="M965 127q-67 19-14 27t-31 26" fill="none" stroke="#e4d6a8" stroke-width="4"/>
 <path d="M671 42q8-2 13 5 2-9 12-10m12-12q6-1 9 4 3-6 9-6m-9 36q5-1 8 3 2-5 8-6" stroke="#365e59" stroke-width="2" stroke-linecap="round" fill="none"/>
-<rect width="1120" height="180" fill="url(#mist)"/></svg><h1>天天小看</h1>每天看点 AI</header>
+<rect width="1120" height="180" fill="url(#mist)"/></svg><h1>天天小看</h1>每天看点 AI　·　V2.2 本机版</header>
 <form id="auth">
 <nav><button type="button" aria-pressed="true">读者登录</button><button type="button" aria-pressed="false">作者登录</button><button type="button" aria-pressed="false">注册读者</button></nav>
 <p id="access">读者空间　·　浏览资讯、收藏与订阅专栏</p>
@@ -67,7 +67,7 @@ tabs.forEach((tab,i)=>tab.onclick=()=>{
  const register=i===2;
  mode=register?"register":"login";
  form.dataset.role=i===1?"author":"reader";
- document.querySelector("#access").textContent=["读者空间　·　浏览资讯、收藏与订阅专栏","作者工作台　·　仅限已开通创作权限的账号","新账号为读者，可收藏资讯并订阅作者"][i];
+ document.querySelector("#access").textContent=["读者空间　·　浏览资讯、收藏与订阅专栏","作者工作台　·　智能选题支持正文深度评估","新账号为读者，可收藏资讯并订阅作者"][i];
  change.hidden=true;rules.hidden=!register;
  form.elements.newPassword.required=false;
  form.elements.newPassword.value="";

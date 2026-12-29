@@ -6,6 +6,7 @@ from functools import lru_cache
 from flask import abort, g, request, send_file
 import news
 import writer
+import deep_topics
 import voice_edit
 from topic_score import score, tags, THEMES, CAPS
 
@@ -169,13 +170,15 @@ def install(app,database):
         day=datetime.now(news.BJ).date()
         action=payload.get("action","list")
         with database() as db:
-            if action=="angles":
+            if action in ("angles","deep"):
                 url=payload.get("url")
                 if not isinstance(url,str):
                     abort(400)
-                row=db.execute("SELECT title FROM articles WHERE url=?",(url,)).fetchone()
+                row=db.execute("SELECT title,url,source FROM articles WHERE url=?",(url,)).fetchone()
                 if not row:
                     abort(404)
+                if action=="deep":
+                    works=deep_topics.archive(db)
             elif action in ("list","rank"):
                 filters=payload.get("filters",{})
                 order=payload.get("order","ai")
@@ -185,6 +188,8 @@ def install(app,database):
             else:
                 abort(400)
         try:
+            if action=="deep":
+                return deep_topics.assess(row,works,words)
             if action=="angles":
                 return {"angles":brainstorm(row["title"])}
             chosen=[]
@@ -193,6 +198,8 @@ def install(app,database):
             indexes=list(dict.fromkeys(chosen+list(range(len(pool)))))[:10 if order=="ai" else None]
             return dict(items=[dict(pool[i],ai=i in chosen) for i in indexes],day=str(day),
                         total=total,excluded=excluded,candidates=len(pool))
+        except writer.ReadError as exc:
+            return {"message":str(exc)},422
         except (RuntimeError,ValueError,OSError) as exc:
             return {"message":"模型正在写稿，请稍后重试。" if str(exc)=="busy" else "模型未能完成，请检查本机模型或重试。"},503
 

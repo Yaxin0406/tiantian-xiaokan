@@ -25,6 +25,18 @@ def install(app, database, can_read):
                 (g.user["id"] if owner else -1,))
             return {"items": [dict(row) for row in rows]}
 
+    @app.get("/api/mp/handfeel/art/<int:index>")
+    def handfeel_art(index):
+        if index not in range(7) or not can_read():
+            abort(404)
+        with database() as db:
+            visible = db.execute("SELECT 1 FROM mp_articles WHERE slug='handfeel' AND (published=1 OR uid=?)",
+                                 (g.user["id"],)).fetchone()
+        image = news.ROOT / "instance" / "handfeel" / f"{index}.png"
+        if not visible or not image.is_file():
+            abort(404)
+        return send_file(image)
+
     @app.get("/api/mp/<slug>")
     def mp_detail(slug):
         if not can_read():

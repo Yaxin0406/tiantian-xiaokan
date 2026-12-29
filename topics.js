@@ -36,6 +36,13 @@
  .topicFilters select,.topicFilters input{max-width:100%}
  .topicIntro .line,.topicCard .line{flex-wrap:wrap}
  .topicScores small{line-height:1.65}
+ .deepPanel{margin:14px 0;padding:16px;background:#eff8f3;border:1px solid #c9e4d9;border-radius:14px;color:#163f38;overflow-wrap:anywhere}
+ .deepPanel .line{display:flex;gap:10px;align-items:center;justify-content:space-between}
+ .deepPanel section{padding:12px 0;border-top:1px solid #cee2d8}
+ .deepPanel p{margin:6px 0;font-size:14px;line-height:1.7}
+ .deepPanel summary{cursor:pointer;font-size:14px;color:#14695c}
+ .deepPanel blockquote{margin:8px 0;background:white;border-left:3px solid #e8a451;padding:10px;font-size:14px;line-height:1.65}
+ .deepPanel meter{width:100%;height:10px;accent-color:#14695c}
  @media(max-width:520px){#topicMount .topicScores{grid-template-columns:1fr}.topicFilters input{flex-basis:100%}}
  @media(max-width:760px){.topicColumns{display:block}.topicList{display:flex;gap:8px;max-height:none;overflow-x:auto}.topicList button{flex:0 0 76%}.topicScores{grid-template-columns:1fr 1fr}.topicCard,.topicIntro{padding:14px}header nav:has(#topicsTab) button{font-size:13px;padding:2px}}
  `);
@@ -89,6 +96,61 @@
  const skipped=add(root,"details","");skipped.className="topicSkipped";
  const cache=new Map();
  let current="",serial=0,stamp="",pending=false;
+ function evaluation(box,item,saved,notes){
+  box.replaceChildren();
+  const result=saved.deep;
+  const head=div(box,"line");
+  add(head,"strong",result?"正文评估 · "+result.total+" / 100":"正文深度评估");
+  const start=add(head,"button",saved.loading?"评估中…":result?"重新评估":"读取原文并评估");
+  start.className="primary";start.disabled=!!saved.loading;
+  start.onclick=async()=>{
+   saved.loading=true;saved.errorDeep="";saved.deep=null;
+   evaluation(box,item,saved,notes);
+   try{saved.deep=await post("topics",{action:"deep",url:item.url})}
+   catch(e){saved.errorDeep=e.message}
+   finally{
+    saved.loading=false;
+    if(current===item.url&&card.querySelector(".deepPanel")){
+     evaluation(card.querySelector(".deepPanel"),item,saved,card.querySelector("textarea"));
+    }
+   }
+  };
+  if(!result){
+   add(box,"p",saved.loading?"正在读取正文、对照作品库并调用本地模型，请稍候。":
+    saved.errorDeep?"评估未完成 · "+saved.errorDeep+" 可核对原文后重试。":
+    "从 AI 作用、观点、读者、认知、论据、独特性六方面判断是否值得写。按需运行，不改变初筛排序。");
+   return;
+  }
+  add(box,"p","全文规则扫描 "+result.chars+" 字符 · "+(result.warning?result.warning+"，本次仅按规则评分":"本地模型精读 "+result.sampled+" / "+result.fragments+" 个片段"));
+  const info=add(box,"details","");
+  add(info,"summary","查看计分规则");
+  add(info,"p","前四项按三类线索命中比例和模型评分各占一半，模型缺席时仅按命中比例。论据按来源、方法、量化结果三类线索计分。独特性按 1 减去最高词组重合率计分。各项四舍五入后相加。");
+  result.scores.forEach((s,i)=>{
+   const part=add(box,"section","");
+   const row=div(part,"line");
+   add(row,"strong",s.name);add(row,"b",s.points+" / "+s.cap);
+   const meter=add(part,"meter","");meter.max=s.cap;meter.value=s.points;meter.setAttribute("aria-label",s.name);
+   add(part,"p",["去掉 AI，原来的方法能否做到同样的事？","哪一句能支持作者最想表达的判断？","这会改变谁的日常选择，代价是什么？","读完后，哪一个旧看法需要修正？","找得到原始研究、样本和比较条件吗？","与旧稿相比，这次能回答什么新问题？"][i]);
+   add(part,"small",s.reason);
+   if(i===1&&result.idea)add(part,"blockquote","观点线索 · 原文摘录　"+result.idea);
+   if(s.evidence.length){
+    const refs=add(part,"details","");
+    add(refs,"summary","原文依据 · "+s.evidence.length+" 段");
+    for(const e of s.evidence)add(refs,"blockquote","片段 "+e.index+"　"+e.quote);
+   }
+   if(i===1&&result.idea){
+    const use=add(part,"button","引用原文到写作角度");
+    use.onclick=()=>{
+     if(!notes.value.includes(result.idea)){
+      const next=[notes.value,"原文摘录「"+result.idea+"」"].filter(Boolean).join("\n");
+      if(next.length>notes.maxLength){use.textContent="请先精简写作角度";return}
+      notes.value=next;notes.oninput();
+     }
+     notes.focus();
+    };
+   }
+  });
+ }
  function detail(item){
   current=item.url;
   for(const el of list.children)el.classList.toggle("active",el.dataset.url===current);
@@ -97,21 +159,25 @@
   add(head,"small",item.source+" · "+item.date);
   const link=add(head,"a","核对原文 ↗");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
   add(card,"h2",item.title);
-  add(card,"strong",item.score+" / 100 · "+topicTier(item.score)+(item.tags.length?"　"+item.tags.join(" · "):""));
-  const score=div(card,"topicScores");
+  const box=div(card,"deepPanel");
+  const initial=add(card,"details","");
+  initial.open=true;
+  add(initial,"summary","标题初筛 "+item.score+" / 100 · "+topicTier(item.score)+(item.tags.length?"　"+item.tags.join(" · "):""));
+  const score=div(initial,"topicScores");
   Object.keys(topicCaps).forEach(key=>{
    const [value,reason]=item.detail[key];
    const slot=div(score,"");add(slot,"span",key);add(slot,"b",value+" / "+topicCaps[key]);add(slot,"small",reason);
   });
-  add(card,"small","评分与 AI 角度仅依据标题和日期，可能有误。写作前请核对原文。");
+  add(initial,"small","初筛仅依据标题和日期。写作前请核对原文。");
   const line=div(card,"line");line.style.marginTop="18px";
   add(line,"h3","从哪个问题写起？");
   const gen=add(line,"button","AI 衍生三个角度");
   const status=add(card,"output",""),choices=div(card,"topicAngles");
   const notes=add(card,"textarea","");
-  notes.rows=3;notes.maxLength=600;notes.placeholder="输入你想讨论的问题，或让本地模型提出三个角度。";notes.setAttribute("aria-label","写作角度");
+  notes.rows=3;notes.maxLength=600;notes.placeholder="输入你的观点，或根据标题生成三个问题。";notes.setAttribute("aria-label","写作角度");
   if(!cache.has(current))cache.set(current,{note:"",angles:[]});
   const saved=cache.get(current);notes.value=saved.note;
+  evaluation(box,item,saved,notes);
   function draw(){
    choices.replaceChildren();
    for(const angle of saved.angles){

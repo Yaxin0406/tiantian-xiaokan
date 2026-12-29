@@ -34,9 +34,12 @@ class FeedbackTests(unittest.TestCase):
         self.assertFalse(self.c.post(url,json=dict(change,resolved=False)).json["items"][0]["resolved"])
 
     def test_versions(self):
-        for page in (self.c.get("/").get_data(as_text=True),
-                     (news.ROOT/"docs/index.html").read_text(encoding="utf8")):
-            self.assertIn('>V2.1</button>',page)
+        local = self.c.get("/").get_data(as_text=True)
+        public = (news.ROOT/"docs/index.html").read_text(encoding="utf8")
+        self.assertIn(">V2.2</button>",local)
+        self.assertIn("正文深度评估",local)
+        self.assertIn(">V2.2</button>", public)
+        for page in (local, public):
             self.assertIn('id="reportBtn"', page)
             for n in range(3,10):
                 self.assertIn("<strong>V1."+str(n),page)
