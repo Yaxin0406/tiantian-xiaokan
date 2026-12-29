@@ -32,17 +32,24 @@
  @media(max-width:1100px){header>div:has(#topicsTab){flex-wrap:wrap;height:auto;padding:6px 0}header nav:has(#topicsTab){order:4;width:100%;height:42px;justify-content:space-between;overflow:auto}}
  .topicFilters,.topicThemes{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
  .topicThemes button[aria-pressed=true]{background:#14695c;color:white;border-color:#14695c}
- .topicFilters input{min-width:160px;flex:1;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
+ .topicFilters input[type=search]{padding-left:38px!important;min-width:160px;flex:1;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
  .topicFilters select,.topicFilters input{max-width:100%}
  .topicIntro .line,.topicCard .line{flex-wrap:wrap}
  .topicScores small{line-height:1.65}
- .deepPanel{margin:14px 0;padding:16px;background:#eff8f3;border:1px solid #c9e4d9;border-radius:14px;color:#163f38;overflow-wrap:anywhere}
- .deepPanel .line{display:flex;gap:10px;align-items:center;justify-content:space-between}
- .deepPanel section{padding:12px 0;border-top:1px solid #cee2d8}
- .deepPanel p{margin:6px 0;font-size:14px;line-height:1.7}
+ .deepPanel{margin:18px 0 22px;container-type:inline-size;overflow-wrap:anywhere}
+ .deepPanel .line{gap:10px;flex-wrap:wrap}
+ .deepPanel p{margin:6px 0;font-size:14px;line-height:1.65;color:var(--muted)}
  .deepPanel summary{cursor:pointer;font-size:14px;color:#14695c}
- .deepPanel blockquote{margin:8px 0;background:white;border-left:3px solid #e8a451;padding:10px;font-size:14px;line-height:1.65}
- .deepPanel meter{width:100%;height:10px;accent-color:#14695c}
+ .deepPanel .topicScores{margin:12px 0}
+ .deepPanel .topicScores button{display:block;position:relative;min-width:0;padding:12px;background:#f4f7f5;color:inherit;text-align:left;border:0;border-radius:12px;font:inherit;line-height:1.55;white-space:normal}
+ .deepPanel .topicScores button:after{content:"⌄";position:absolute;top:10px;right:14px;color:#17695e}
+ .deepPanel .topicScores button:hover,.deepPanel .topicScores button[aria-expanded=true]{background:#e5f4ed;box-shadow:inset 0 0 0 1px #68a899}
+ .deepPanel .topicScores button[aria-expanded=true]:after{content:"⌃"}
+ .deepPanel .topicScores small{color:var(--muted)}
+ .deepEvidence{margin-bottom:10px;padding:14px;background:#f4f7f5;border-radius:12px;line-height:1.65}
+ .deepEvidence blockquote{margin:10px 0;background:transparent;border-left:3px solid #70ac9d;padding:0 12px;font-size:14px;line-height:1.75}
+ .deepEvidence button{max-width:100%;white-space:normal}
+ @container(max-width:420px){.deepPanel .topicScores{grid-template-columns:1fr}}
  @media(max-width:520px){#topicMount .topicScores{grid-template-columns:1fr}.topicFilters input{flex-basis:100%}}
  @media(max-width:760px){.topicColumns{display:block}.topicList{display:flex;gap:8px;max-height:none;overflow-x:auto}.topicList button{flex:0 0 76%}.topicScores{grid-template-columns:1fr 1fr}.topicCard,.topicIntro{padding:14px}header nav:has(#topicsTab) button{font-size:13px;padding:2px}}
  `);
@@ -96,11 +103,19 @@
  const skipped=add(root,"details","");skipped.className="topicSkipped";
  const cache=new Map();
  let current="",serial=0,stamp="",pending=false;
+ const criteria=[
+  ["AI 不可替代性",20,"不用 AI 能做到同样的事吗？"],
+  ["核心观点",20,"文章最想说明什么？"],
+  ["读者关联性",15,"会影响谁的日常选择？"],
+  ["认知增量",15,"带来了哪些新认识？"],
+  ["论据可靠性",15,"能查到出处、方法和数据吗？"],
+  ["选题独特性",15,"与已有作品相比有什么新意？"]
+ ];
  function evaluation(box,item,saved,notes){
   box.replaceChildren();
   const result=saved.deep;
   const head=div(box,"line");
-  add(head,"strong",result?"正文评估 · "+result.total+" / 100":"正文深度评估");
+  add(head,"strong",result?"正文六维评分 · "+result.total+" / 100":"正文六维评分 · 待评估");
   const start=add(head,"button",saved.loading?"评估中…":result?"重新评估":"读取原文并评估");
   start.className="primary";start.disabled=!!saved.loading;
   start.onclick=async()=>{
@@ -118,38 +133,58 @@
   if(!result){
    add(box,"p",saved.loading?"正在读取正文、对照作品库并调用本地模型，请稍候。":
     saved.errorDeep?"评估未完成 · "+saved.errorDeep+" 可核对原文后重试。":
-    "从 AI 作用、观点、读者、认知、论据、独特性六方面判断是否值得写。按需运行，不改变初筛排序。");
+    "读取原文后显示各项得分，点击卡片可核对依据。");
+   const preview=div(box,"topicScores");
+   for(const [name,cap,hint] of criteria){
+    const tile=div(preview,"");
+    add(tile,"span",name);add(tile,"b","满分 "+cap+" 分");add(tile,"small",hint);
+   }
    return;
   }
   add(box,"p","全文规则扫描 "+result.chars+" 字符 · "+(result.warning?result.warning+"，本次仅按规则评分":"本地模型精读 "+result.sampled+" / "+result.fragments+" 个片段"));
   const info=add(box,"details","");
   add(info,"summary","查看计分规则");
   add(info,"p","前四项按三类线索命中比例和模型评分各占一半，模型缺席时仅按命中比例。论据按来源、方法、量化结果三类线索计分。独特性按 1 减去最高词组重合率计分。各项四舍五入后相加。");
-  result.scores.forEach((s,i)=>{
-   const part=add(box,"section","");
-   const row=div(part,"line");
-   add(row,"strong",s.name);add(row,"b",s.points+" / "+s.cap);
-   const meter=add(part,"meter","");meter.max=s.cap;meter.value=s.points;meter.setAttribute("aria-label",s.name);
-   add(part,"p",["去掉 AI，原来的方法能否做到同样的事？","哪一句能支持作者最想表达的判断？","这会改变谁的日常选择，代价是什么？","读完后，哪一个旧看法需要修正？","找得到原始研究、样本和比较条件吗？","与旧稿相比，这次能回答什么新问题？"][i]);
-   add(part,"small",s.reason);
-   if(i===1&&result.idea)add(part,"blockquote","观点线索 · 原文摘录　"+result.idea);
-   if(s.evidence.length){
-    const refs=add(part,"details","");
-    add(refs,"summary","原文依据 · "+s.evidence.length+" 段");
-    for(const e of s.evidence)add(refs,"blockquote","片段 "+e.index+"　"+e.quote);
-   }
-   if(i===1&&result.idea){
-    const use=add(part,"button","引用原文到写作角度");
-    use.onclick=()=>{
-     if(!notes.value.includes(result.idea)){
-      const next=[notes.value,"原文摘录「"+result.idea+"」"].filter(Boolean).join("\n");
-      if(next.length>notes.maxLength){use.textContent="请先精简写作角度";return}
-      notes.value=next;notes.oninput();
-     }
-     notes.focus();
-    };
-   }
-  });
+  const grid=div(box,"topicScores");
+  const evidence=div(box,"deepEvidence");
+  evidence.hidden=true;
+  evidence.id="deepEvidence";
+  for(const score of result.scores){
+   const tile=add(grid,"button","");
+   tile.setAttribute("aria-controls",evidence.id);
+   tile.setAttribute("aria-expanded","false");
+   add(tile,"span",score.name);
+   add(tile,"b",score.points+" / "+score.cap);
+   add(tile,"small",criteria.find(c=>c[0]===score.name)?.[2]||"查看依据");
+   tile.onclick=()=>{
+    const close=tile.getAttribute("aria-expanded")==="true";
+    for(const button of grid.children)button.setAttribute("aria-expanded","false");
+    evidence.replaceChildren();
+    evidence.hidden=close;
+    if(close)return;
+    tile.setAttribute("aria-expanded","true");
+    add(evidence,"strong",score.name+" · 评分依据");
+    add(evidence,"p",score.reason);
+    const idea=score.name==="核心观点"&&result.idea;
+    if(idea)add(evidence,"blockquote","观点线索　"+idea);
+    for(const ref of score.evidence){
+     if(ref.quote!==idea)add(evidence,"blockquote","片段 "+ref.index+"　"+ref.quote);
+    }
+    if(idea){
+     const use=add(evidence,"button","引用原文到写作角度");
+     use.onclick=()=>{
+      if(!notes.value.includes(idea)){
+       const next=[notes.value,"原文摘录「"+idea+"」"].filter(Boolean).join("\n");
+       if(next.length>notes.maxLength){use.textContent="请先精简写作角度";return}
+       notes.value=next;notes.oninput();
+      }
+      notes.focus();
+     };
+    }
+    evidence.scrollIntoView({block:"nearest"});
+   };
+  }
+  add(box,"small","点击任一评分卡片，查看对应的评分依据和原文。");
  }
  function detail(item){
   current=item.url;
@@ -215,7 +250,7 @@
   for(const x of excluded){const p=add(matches,"p",x.title);add(p,"small",x.reason)}
   items.forEach((item,i)=>{
    const b=add(list,"button","");b.dataset.url=item.url;
-   add(b,"b",item.score+" 分 · "+topicTier(item.score));add(b,"small",String(i+1).padStart(2,"0")+"　"+item.source+(item.ai?" · AI 推荐":""));
+   add(b,"b","初筛 "+item.score+" 分 · "+topicTier(item.score));add(b,"small",String(i+1).padStart(2,"0")+"　"+item.source+(item.ai?" · AI 推荐":""));
    add(b,"strong",item.title);
    b.onclick=()=>detail(item);
   });
