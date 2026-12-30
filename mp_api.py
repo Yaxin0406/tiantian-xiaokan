@@ -46,7 +46,12 @@ def install(app, database, can_read):
                              (slug,g.user["id"])).fetchone()
             if row is None:
                 abort(404)
-            return dict(row)
+            result=dict(row)
+            if row["uid"]==g.user["id"] and g.user["author"]=="小看001":
+                plan=db.execute("SELECT plan FROM creation_notes WHERE slug=?",(slug,)).fetchone()
+                if plan:
+                    result["plan"]=plan[0]
+            return result
 
     @app.post("/api/mp")
     def mp_write():
@@ -75,4 +80,11 @@ def install(app, database, can_read):
             else:
                 slug = secrets.token_hex(10)
                 db.execute("INSERT INTO mp_articles VALUES(?,?,?,?,?,?,?,?)",(slug,uid,*values))
+                key=item.get("reviewKey")
+                if isinstance(key,str) and re.fullmatch(r"draft-[a-f0-9-]{36}",key):
+                    db.execute("UPDATE reviews SET work=? WHERE uid=? AND work=?",(slug,uid,key))
+            if "plan" in item:
+                if not isinstance(item["plan"],str) or len(item["plan"])>90000:
+                    abort(400)
+                db.execute("INSERT OR REPLACE INTO creation_notes VALUES(?,?)",(slug,item["plan"]))
         return {"slug":slug}

@@ -222,14 +222,38 @@ function compose(root,item,live){
   dirty=true;renderPreview();return true
   })
  }
- if(live)btn(actions,'AI 制作文章',openWriter,'go')
+ function reviewColumn(){
+  if(!body.value.trim())return alert('请先写入或粘贴正文。')
+  if(!a.slug)a.reviewKey||='draft-'+crypto.randomUUID()
+  window.openReview(a,(next)=>{
+   if(!form.isConnected)return
+   title.value=a.title=next.title
+   body.value=a.body=next.body
+   dirty=true;renderPreview()
+  })
+ }
+ if(live&&window.openReview)btn(actions,'智能审稿',reviewColumn,'go')
+ function deep(){
+  window.openCreation(a,seed,(next,draft,review)=>{
+   if(!form.isConnected)return
+   Object.assign(a,next)
+   title.value=a.title;summary.value=a.summary;body.value=a.body
+   dirty=true;renderPreview()
+   if(review)return reviewColumn()
+   if(draft)return save(false)
+  })
+ }
+ if(live&&window.openCreation)btn(actions,'深度创作',deep,'go')
+ if(live)btn(actions,'AI 快速写稿',openWriter)
  const renderPreview=()=>{story(preview,a);count.textContent=(body.value.replace(/^\s*(?:## |\[插画：).*$/gm,'').match(/\p{Script=Han}/gu)||[]).length+' 个汉字';status.textContent=dirty?'未保存':'编辑中'}
  renderPreview()
  if(seed){
   title.value=a.title=seed.title
   summary.value=a.summary=seed.notes.slice(0,160)
-  dirty=true;renderPreview();openWriter()
+  dirty=true;renderPreview()
+  if(window.openCreation)deep();else openWriter()
  }
+ if(!item&&!seed&&window.startDeep&&window.openCreation){delete window.startDeep;deep()}
  async function save(pub){
   if(!a.title.trim()||(pub&&!a.body.trim()))return alert('请填写标题，发布前还需要填写正文。')
   if(!pub&&item?.published&&!confirm('撤回后读者将无法继续阅读，确认转为草稿？'))return
@@ -305,7 +329,8 @@ return async function show(){
   const card=box(root,'panel bar')
   make(card,'span','🧑‍🎨','face')
   const bio=box(card,'');make(bio,'b','小看001 · 作者');make(bio,'small',owner?'我的文章':!live?'AI 日常手记':allowed?'已订阅 · AI 日常手记':'订阅后阅读完整文章')
-  if(owner)btn(card,live?'＋ 制作文章 · AI':'＋ 制作文章',()=>go('edit'),'go end')
+  if(owner&&live&&window.openCreation)btn(card,'深度创作',()=>{window.startDeep=true;go('edit')},'go end')
+  if(owner)btn(card,live?'＋ 制作文章 · AI':'＋ 制作文章',()=>go('edit'),live&&window.openCreation?'':'go end')
   else if(live)btn(card,allowed?'取消订阅':'订阅作者',async e=>{
    e.target.disabled=true
    try{await post('subscribe',{follow:!allowed});location.reload()}catch(err){alert(err.message);e.target.disabled=false}

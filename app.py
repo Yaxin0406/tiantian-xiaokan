@@ -16,6 +16,8 @@ from werkzeug.serving import make_server
 import news
 import studio
 import mp_api
+import creation
+import review
 import voice_edit
 import topics
 import library
@@ -92,6 +94,8 @@ def init():
             db.execute("ALTER TABLE users ADD COLUMN reset INTEGER NOT NULL DEFAULT 0")
         db.executescript(studio.SCHEMA)
         db.execute(mp_api.SCHEMA)
+        db.execute(review.SCHEMA)
+        db.execute("CREATE TABLE IF NOT EXISTS creation_notes(slug TEXT PRIMARY KEY REFERENCES mp_articles(slug), plan TEXT NOT NULL)")
         db.execute(voice_edit.SCHEMA)
         seed = news.OUT / "news.json"
         if seed.exists() and not db.execute("SELECT 1 FROM latest").fetchone():
@@ -298,6 +302,7 @@ def dashboard():
     template = (news.ROOT / "dashboard.html").read_text(encoding="utf-8")
     account=dict(g.user) if g.user else dict(id=0,name="游客",author=None,subscribed=False)
     account.update(studio.home(account,can_read()))
+    account["creationVersion"]="2.3.1"
     account["featured"] = featured()
     if account["author"]:
         if account["author"]=="小看001":
@@ -317,9 +322,9 @@ def dashboard():
                 account["voiceDraft"]=draft["pages"][0][1] if draft else ""
     if not can_read():
         template=re.sub(r'<a class="work".*?</a>',"",template,flags=re.S)
-    extra = '<script src="/topics.js?v=2.2"></script>' if account["author"] else ""
+    extra = '<script src="/review.js?v=2.3.1"></script><script src="/creation.js?v=2.3.1"></script><script src="/topics.js?v=2.3.0"></script>' if account["author"] else ""
     payload = json.dumps(dict(snapshot(account["id"]), account=account), ensure_ascii=False).replace("<", r"\u003c")
-    return template.replace("</html>",'<script src="/cards.js"></script><script src="/studio.js"></script>'+extra+'</html>').replace("__NEWS_DATA__", payload)
+    return template.replace('src="mp.js"','src="mp.js?v=2.3.1"').replace("</html>",'<script src="/cards.js"></script><script src="/studio.js"></script>'+extra+'</html>').replace("__NEWS_DATA__", payload)
 
 
 SCHEDULE = ("07:30", "12:00", "18:00", "22:00")
@@ -498,6 +503,8 @@ def bad_request(error):
 
 
 studio.install(app,database)
+creation.install(app,database)
+review.install(app,database)
 mp_api.install(app,database,can_read)
 voice_edit.install(app,database)
 topics.install(app,database)

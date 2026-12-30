@@ -36,7 +36,7 @@ class FeedbackTests(unittest.TestCase):
     def test_versions(self):
         local = self.c.get("/").get_data(as_text=True)
         public = (news.ROOT/"docs/index.html").read_text(encoding="utf8")
-        self.assertIn(">V2.2</button>",local)
+        self.assertIn(">V2.3.1</button>",local)
         self.assertIn("正文深度评估",local)
         self.assertIn(">V2.2</button>", public)
         for page in (local, public):
